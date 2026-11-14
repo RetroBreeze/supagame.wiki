@@ -1,6 +1,6 @@
 # API and TypeScript reference
 
-The [OpenAPI 3.1 contract](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/packages/contracts/openapi.yaml) is authoritative.
+The [OpenAPI 3.1 contract](https://github.com/RetroBreeze/supagame/blob/main/packages/contracts/openapi.yaml) is authoritative.
 Base URL: `https://<project-ref>.supabase.co/functions/v1/supagame/v1`, or the
 same path under your local API URL. Requests and responses use JSON.
 
@@ -11,7 +11,7 @@ means a request without a player session. Never send a service-role/secret key.
 
 | Method and path | Player JWT | Result |
 | --- | --- | --- |
-| `GET /leaderboards` | Optional | Enabled board summaries |
+| `GET /leaderboards` | Optional | Board summaries (see Admin visibility below) |
 | `GET /leaderboards/:id/entries?limit=50&cursor=...` | Optional | `{ entries, nextCursor }` |
 | `GET /leaderboards/:id/me` | Required | Visible personal best entry or `null` |
 | `POST /leaderboards/:id/scores` | Required | `{ outcome, score, bestScore }` |
@@ -23,7 +23,8 @@ A summary contains `id`, `kind` (`time` or `points`), `sortDirection` (`asc` or
 `playerId`, nullable `displayName`, and `createdAt`. An entry contains `playerId`,
 nullable `displayName`, safe-integer `score`, competition `rank`, and `achievedAt`.
 Timestamps are server-generated ISO date-time strings. Keep their precision.
-Hidden players and disabled boards are excluded from public results. A hidden
+Hidden players are excluded from public results. Disabled boards are excluded
+without Admin; the optional Admin module preserves their readable rankings. A hidden
 player's own standing is `null`, while their private profile remains accessible.
 
 ## Scores and idempotency
@@ -93,7 +94,7 @@ bodies, so handle status and malformed JSON defensively in non-SDK clients.
 | 400 | `INVALID_REQUEST`, `INVALID_SCORE`, `INVALID_CURSOR`, `INVALID_DISPLAY_NAME` |
 | 401 | `UNAUTHORIZED` |
 | 403 | `FORBIDDEN` (origin or database permission) |
-| 404 | `LEADERBOARD_NOT_FOUND` (missing or disabled), `NOT_FOUND` (route) |
+| 404 | `LEADERBOARD_NOT_FOUND` (missing; disabled on submissions and on reads without Admin), `NOT_FOUND` (route) |
 | 405 | `METHOD_NOT_ALLOWED`, with `Allow` header |
 | 409 | `DUPLICATE_KEY_CONFLICT` |
 | 413 | `PAYLOAD_TOO_LARGE` |
@@ -102,14 +103,15 @@ bodies, so handle status and malformed JSON defensively in non-SDK clients.
 | 500 | `INTERNAL_ERROR` |
 
 Successful application calls return 200. CORS preflight requires no credentials;
-Edge returns 204, but the Supabase gateway can answer with 200 and broader headers.
+Edge returns 204. CLI 3.0.0's local gateway can answer with 200 and broader headers;
+3.1.0 removes that implicit gateway wildcard CORS behavior.
 Actual browser requests still enforce the exact configured origin allowlist.
 CORS is not authentication. Responses are `no-store`; SQL details and stack traces
 are not returned by the Edge application.
 
 ## SDK surface
 
-`createGameServices({ supabase, baseUrl?, publishableKey? })` takes the existing
+`createGameServices({ supabase, baseUrl?, publishableKey?, accounts? })` takes the existing
 caller-owned Supabase client. The optional key is required only when overriding
 the full API base URL; otherwise the client's public Functions transport supplies
 its key and URL. The SDK does not read protected client fields.
@@ -134,7 +136,7 @@ carry `GameServicesError.submissionKey` for deliberate retries. For persistence
 across reloads, save an explicit key with the attempt before sending it.
 
 ```ts
-import { ApiError, AuthenticationError, GameServicesError } from '@supagame/sdk-ts';
+import { ApiError, AuthenticationError, GameServicesError } from '@retrobreeze/supagame-sdk';
 try {
   await game.leaderboards.submit('arcade', 1200, savedSubmissionKey);
 } catch (error) {
@@ -151,7 +153,7 @@ try {
 ```
 
 Other typed errors: `NetworkError`, `InvalidParameterError`, `UnexpectedResponseError`.
-See the [SDK README](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/packages/sdk-ts/README.md) for browser/runtime details.
+See the [SDK README](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md) for browser/runtime details.
 
 With optional Admin installed, restricted players receive HTTP 403 with
 `code: "PLAYER_RESTRICTED"` when submitting scores. Admin's reset changes the

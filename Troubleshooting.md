@@ -11,12 +11,12 @@ Never interpret “cannot verify” as a successful security check.
 | No `supabase/config.toml` | Run `supagame init --project-ref <ref> --origin <origin>`, or pass the correct `--workdir`. Supagame does not search parents. |
 | Missing/mismatched project ref | Compare explicit ref, `supagame.config.json` and Supabase link metadata. `project_id` is not a hosted ref. Never guess or silently relink another project. |
 | Conflicting file/migration | Restore original SDK files from Git or resolve unrelated filename collisions deliberately. Applied migrations must not be renamed/rewritten. Dry-run before staging. |
-| Unsupported CLI | Install **Supabase CLI 3.0.0**. The adapter fails closed on untested versions/output shapes; upgrading the executable alone is insufficient. |
+| Unsupported CLI | Install exactly **Supabase CLI 3.0.0 or 3.1.0**, for example `npm install --save-dev --save-exact supabase@3.1.0`. The adapter fails closed on untested versions/output shapes; upgrading the executable alone is insufficient. |
 | Anonymous sign-in fails | Run `supagame deploy --project-ref <ref>` to preview and authorize the hosted prerequisite. Existing local disablement requires review of `auth.enable_anonymous_sign_ins`. Check Auth quotas/CAPTCHA, network and clock. The SDK helper does not collect CAPTCHA tokens. |
 | Existing session fails refresh | Recover through the caller-owned Supabase client. Do not force anonymous sign-in to mask an error and replace a permanent identity. |
 | Browser receives 403/CORS errors | Run `supagame config origins add <origin>`, then preview/deploy. Unknown hosted values require all intended origins and explicit `--replace-origins`. The demo uses `http://127.0.0.1:5173`, different from `http://localhost:5173`. Restart local Edge runtime after config changes. |
 | Public read receives 401 | Supply a modern `sb_publishable_...` key; preserve `verify_jwt=false` for this mixed-auth Edge Function. Check the key belongs to this project. |
-| Protected request receives 401 | Also send a current Auth user JWT. Check issuer, audience, expiry and role. Local Docker usually needs the external `SG_AUTH_ISSUER` override shown in quickstart. |
+| Protected request receives 401 | Also send a current Auth user JWT. Check issuer, audience, expiry and role. Local Docker usually needs the external `SG_AUTH_ISSUER` override described in [Local Development](https://github.com/RetroBreeze/supagame/wiki/Local-Development). |
 | Generic 500 / function cannot load | Check staged DTO/lock/config files and server-side configuration. Use doctor and local typechecks. Investigate logs privately; never post keys, tokens or status JSON. |
 | Missing/disabled leaderboard | The API intentionally returns the same 404. Ensure its generated migration was applied to the selected database. |
 | `INVALID_SCORE` | Use numeric safe integers within inclusive board bounds. `time` does not automatically convert seconds/milliseconds. |
@@ -30,16 +30,17 @@ Never interpret “cannot verify” as a successful security check.
 
 ## Local tests and Docker
 
-Use Node 24 and the frozen pnpm lockfile. The regression fixture uses ports
+Use Node 24 or 26 (`^24.0.0 || ^26.0.0`) and the frozen pnpm lockfile. The regression fixture uses ports
 55430–55433 and Docker network `supagame-schema-tests-local`. Create the network
-with the loopback binding option shown in the root README before `pnpm api:start`.
+with the loopback binding option in [RELEASING.md](https://github.com/RetroBreeze/supagame/blob/main/RELEASING.md) before `pnpm api:start`.
 The E2E fixture instead creates unique IDs, its own network and ephemeral loopback
 ports, then removes only its own resources. It never invokes hosted commands or
 Docker-wide pruning.
 
 If Chromium is missing, run `pnpm exec playwright install --with-deps chromium`.
 A fresh runner needs network access for npm packages, browser binaries, Deno
-modules and Docker images. Package installation runs with npm scripts disabled.
+modules and Docker images. Keep package prepack scripts enabled: they build and
+validate the distributed artifacts.
 
 If a process was forcibly killed before cleanup, inspect Docker names first.
 Only remove the specific `supagame-e2e-<id>` project/network created by that run.
@@ -49,11 +50,16 @@ For the stable regression fixture use `pnpm db:stop`.
 
 ## Hosted deployment failures
 
-Hosted mutation paths have not been independently tested in this repository.
-Deployment unit tests mock remote process execution; real CLI protocol/database
-tests use local fixtures. Hosted read-only dry runs have been verified with
-Supabase CLI 3.0.0. Before production deployment, perform a separately authorized
-staging-project verification with your own credentials and backup/recovery process.
+Hosted function deployment uses Supabase CLI's `--use-api` bundling and does not
+require Docker. Local backend development and integration tests still require a
+container runtime. Current templates need no static assets; `static_files` is not
+supported by this deployment path.
+
+The [compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md)
+records local Node 24/26 × CLI 3.0.0/3.1.0 verification and the operator's reported
+successful hosted verification, including API bundling and deployment idempotency.
+Automated local/loopback tests do not themselves prove hosted behavior. Verify your
+own destination and backup/recovery process before authorizing a deployment.
 
 `supagame deploy --project-ref <ref> --dry-run` contacts the selected project for
 read-only inspection. A missing/ambiguous inventory fails closed. Every pending
@@ -67,8 +73,11 @@ store discovery; older CLI tarballs stripped both and could fail migration
 inspection with a misleading IPv6 error. Rebuild, repack and reinstall the CLI
 following the [quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) when using an older local tarball.
 Use the reported operation (version check, migration inspection, database preview
-or function inspection) to narrow failures. Raw subprocess output remains withheld
-because it may contain credentials; do not paste tokens or private CLI output.
+or function inspection) to narrow failures. Default diagnostics withhold raw
+subprocess output because it may contain credentials. The explicit
+`--diagnostic-log /path/to/new-private-file` option creates a new mode-0600 raw log;
+keep it private and review/redact it before sharing. Never paste tokens or private
+CLI output.
 
 Interactive consent is the exact phrase `deploy <ref>`. Noninteractive use requires
 `--allow-remote`; `CI`, Supabase environment flags or a previous approval are not

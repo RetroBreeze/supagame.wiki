@@ -19,11 +19,13 @@ Custom local domains/issuers may need a deliberate `SG_AUTH_ISSUER` override.
 
 ```sh
 docker network create --driver bridge --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 my-game-local
+npx --no-install supagame leaderboard create level-1 --type time --order asc --keep-best --min 0 --max 3600000
 npx --no-install supabase start --network-id my-game-local
 npx --no-install supabase migration up
 npx --no-install supagame doctor --local
 ```
 
+The `level-1` board is used by the example below; Quickstart already creates `arcade`.
 Choose an unused project-specific network name; this Docker network binds published
 ports to loopback instead of exposing the local stack to the LAN.
 
@@ -41,7 +43,7 @@ The example intentionally rejects legacy JWT project keys and secret keys.
 
 ```ts
 import { createClient } from '@supabase/supabase-js';
-import { createGameServices, GameServicesError } from '@supagame/sdk-ts';
+import { createGameServices, GameServicesError } from '@retrobreeze/supagame-sdk';
 
 const supabase = createClient(
   'http://127.0.0.1:54321',
@@ -95,4 +97,4 @@ pnpm --filter @supagame/browser-demo dev
 
 Open `http://127.0.0.1:5173`. Set your display name, select a board, submit an
 integer, and inspect your best and the rankings. See the
-[example README](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/examples/browser-demo/README.md) for browser setup and build instructions.
+[example README](https://github.com/RetroBreeze/supagame/blob/main/examples/browser-demo/README.md) for browser setup and build instructions.

@@ -6,28 +6,85 @@ prepares the database, permissions, functions and hosted prerequisites.
 
 ## Install
 
-The packages are currently unpublished. From the Supagame checkout, using Node
-**24.22.2** and pnpm **12.18.0**:
+Use **Node.js 24 or 26** (`^24.0.0 || ^26.0.0`). Supagame supports exactly
+**Supabase CLI 3.0.0 and 3.1.0**; other versions are rejected. The examples select
+3.1.0 and save it exactly to prevent upgrades to an untested version.
+The first npm release is **0.1.0** for all three packages. Publication remains
+disabled; the registry installation below is for use only after publication.
+
+### Before npm publication: local tarballs
+
+Obtain these three archives from the maintainer. Installing them in a game does
+not require a Supagame checkout or pnpm:
+
+- `retrobreeze-supagame-contracts-0.1.0.tgz`
+- `retrobreeze-supagame-sdk-0.1.0.tgz`
+- `retrobreeze-supagame-cli-0.1.0.tgz`
+
+To build the archives yourself, run these commands from the Supagame checkout
+using pnpm **12.18.0** and a supported Node version:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
-mkdir -p artifacts
-pnpm --filter @supagame/contracts pack --pack-destination "$PWD/artifacts"
-pnpm --filter @supagame/sdk-ts pack --pack-destination "$PWD/artifacts"
-pnpm --filter @supagame/cli pack --pack-destination "$PWD/artifacts"
+mkdir -p dist/release
+pnpm --dir packages/contracts pack --pack-destination ../../dist/release
+pnpm --dir packages/sdk-ts pack --pack-destination ../../dist/release
+pnpm --dir packages/cli pack --pack-destination ../../dist/release
 ```
 
-From your game directory (adjust the tarball paths):
+`pnpm pack` rebuilds and validates the artifacts and converts the SDK's workspace
+dependency to contracts `0.1.0`. Do not use `npm pack` directly on the workspace
+SDK or disable the prepack scripts. These commands do not publish anything.
+
+From your game directory, replace `/ABSOLUTE/PATH` with the archive directory:
 
 ```sh
-npm install --save-dev supabase@3.0.0 ../supagame/artifacts/supagame-cli-0.1.0.tgz
-npm install @supabase/supabase-js@2.119.0 ../supagame/artifacts/supagame-contracts-0.1.0.tgz ../supagame/artifacts/supagame-sdk-ts-0.1.0.tgz
+npm install /ABSOLUTE/PATH/retrobreeze-supagame-contracts-0.1.0.tgz /ABSOLUTE/PATH/retrobreeze-supagame-sdk-0.1.0.tgz @supabase/supabase-js@2.119.0
+npm install --save-dev /ABSOLUTE/PATH/retrobreeze-supagame-cli-0.1.0.tgz
+npm install --save-dev --save-exact supabase@3.1.0
 ```
 
-Keep Supabase CLI pinned to **3.0.0**; 3.1.0 is not supported yet. TypeScript apps
-that check dependency declarations also need `@types/node@24.19.2` as a development
-dependency. Nothing in this workflow publishes packages.
+Supply contracts and SDK together: contracts is not yet available from npm.
+
+### After npm publication: public packages
+
+Use this alternative only once the initial release is available on npm:
+
+```sh
+npm install @retrobreeze/supagame-contracts@0.1.0 @retrobreeze/supagame-sdk@0.1.0 @supabase/supabase-js@2.119.0
+npm install --save-dev @retrobreeze/supagame-cli@0.1.0
+npm install --save-dev --save-exact supabase@3.1.0
+```
+
+The SDK also installs contracts transitively; an explicit contracts dependency is
+useful for consumers importing DTOs or the exported OpenAPI schema directly.
+Supabase's JavaScript client is the SDK's peer (`^2.119.0`, tested at `2.119.0`).
+
+### TypeScript prerequisites and executable
+
+For either installation method, TypeScript projects also need the Node declarations
+referenced by Supabase's types, including when targeting browsers:
+
+```sh
+npm install --save-dev @types/node@24.19.2
+npx --no-install supagame --help
+npx --no-install supabase --version
+```
+
+If `compilerOptions.types` is restricted in `tsconfig.json`, include `node`.
+These declarations do not add Node runtime polyfills. The SDK is ESM; use
+compatible TypeScript module resolution (for example NodeNext or Bundler).
+The executable name is `supagame`, despite the scoped npm package name.
+Other Wiki pages abbreviate commands as `supagame ...`; with a project-local
+installation, invoke them as `npx --no-install supagame ...` from your game root.
+
+If your project does not already provide TypeScript, the clean-consumer checks use
+`npm install --save-dev typescript@5.9.3`.
+
+Hosted Edge Function deployment uses Supabase CLI's **`--use-api`** bundling and
+**does not require Docker**. Local Supabase development and integration tests
+require Docker or another supported container runtime. Current Supagame templates
+need no static assets; configured `static_files` are rejected before deployment.
 
 ## Create your project and sign in
 
@@ -99,22 +156,37 @@ Use your project's URL and **publishable** key in the game:
 
 ```ts
 import { createClient } from '@supabase/supabase-js';
-import { createGameServices } from '@supagame/sdk-ts';
+import { createGameServices } from '@retrobreeze/supagame-sdk';
 
-const supabase = createClient(PROJECT_URL, PUBLISHABLE_KEY);
+const supabase = createClient(
+  'https://YOUR_PROJECT_REF.supabase.co',
+  'sb_publishable_YOUR_PROJECT_KEY',
+);
 const game = createGameServices({ supabase });
-await game.players.ensureAnonymousSession(); // reuses an existing session
+await game.players.ensureAnonymousSession();
 await game.players.updateMe({ displayName: 'Player One' });
-const top = await game.leaderboards.getTop('arcade', { limit: 10 });
 
-const live = game.leaderboards.subscribe('arcade', {
-  onUpdate: page => renderLeaderboard(page.entries),
+const submissionKey = crypto.randomUUID();
+const result = await game.leaderboards.submit('arcade', 1250, submissionKey);
+console.log(result.outcome, result.bestScore);
+const page = await game.leaderboards.getTop('arcade', { limit: 10 });
+console.table(page.entries);
+const mine = await game.leaderboards.getMine('arcade');
+console.log(mine); // null until this player has a score
+
+// Requires the deployed live-leaderboards module and an authenticated session.
+const subscription = game.leaderboards.subscribe('arcade', {
+  topN: 10,
+  onUpdate(page) { console.table(page.entries); },
+  onRankChange(event) { console.log(event.previousRank, event.rank); },
+  onStatus(status) { console.log(status); },
+  onError(error) { console.error(error instanceof Error ? error.message : 'Live update failed'); },
 });
-// When the screen closes:
-live.unsubscribe();
+// Call when leaving this screen or disposing the game instance.
+window.addEventListener('pagehide', () => subscription.unsubscribe(), { once: true });
 ```
 
-Submit scores from actual gameplay with `game.leaderboards.submit('arcade', score)`.
+Replace the example score with a score from actual gameplay.
 Scores must be safe integers. See [Live Leaderboards](https://github.com/RetroBreeze/supagame/wiki/Live-Leaderboards) for
 subscriptions and [local development](https://github.com/RetroBreeze/supagame/wiki/Local-Development) for the browser demo.
 

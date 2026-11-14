@@ -1,5 +1,10 @@
 # Installation validation — 10 November 2026
 
+> Historical verification record. Versions, package names, commands and limitations below
+> describe the dated run, not current installation requirements. For v0.1.0 use the
+> [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
+> [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
+
 Tested with Node 24.22.2, pnpm 12.18.0, Supabase CLI 3.0.0 and the repository's
 locked dependencies. The implementation retains manifest format 1, existing SQL
 versions, HTTP behavior and migration/function deployment receipts.

@@ -8,25 +8,27 @@ Supabase project. The planned v0.1 provides anonymous player identities and
 leaderboards through a versioned HTTP API, a provisioning CLI, and a thin
 TypeScript SDK. There is no central service operated by this project.
 
-**Status: Tasks 1–9 implemented.** CLI help, the HTTP contract, shared DTOs,
+**Current release preparation:** CLI help, the HTTP contract, shared DTOs,
 workspace tooling, database schema, profile operations, atomic score submission,
 ranked reads, the versioned Edge HTTP API, local CLI setup/staging, leaderboard
 creation, explicitly confirmed deployment, diagnostics and forward-only upgrade staging
-are implemented, along with the [TypeScript SDK](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/packages/sdk-ts/README.md).
+are implemented, along with the [TypeScript SDK](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md).
 The v0.1 consumer example, tarball verification, isolated E2E suite and CI workflow
-are implemented. Publication and hosted verification remain separately approved steps.
-Nothing is deployed to a hosted project or published.
+are implemented. The [compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md)
+distinguishes local matrix evidence from operator-reported hosted verification.
+Publication remains separately authorized; these documentation commands do not deploy anything.
 
 Start with the [quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart). Public guides:
 [API/SDK](https://github.com/RetroBreeze/supagame/wiki/API) · [security and limitations](https://github.com/RetroBreeze/supagame/wiki/Security) ·
 [troubleshooting](https://github.com/RetroBreeze/supagame/wiki/Troubleshooting) · [doctor/upgrades](https://github.com/RetroBreeze/supagame/wiki/Upgrades) ·
-[consumer example](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/examples/browser-demo/README.md) · [verification record](https://github.com/RetroBreeze/supagame/wiki/Verification).
+[consumer example](https://github.com/RetroBreeze/supagame/blob/main/examples/browser-demo/README.md) · [verification record](https://github.com/RetroBreeze/supagame/wiki/Verification).
 
 The packages are currently private: install local tarballs, not unpublished npm
 names. The example is a small score-entry UI, not a game; no other game project is
-modified. Chromium/local Supabase are tested; hosted deployment and provider OAuth
-require separate verification. No native platform or mobile toolchain is required.
-`@supagame/*` and the `supagame` executable are provisional names; all packages
+modified by these instructions. Chromium/local Supabase are tested; provider OAuth
+and each developer's hosted environment require their own verification. No native platform or mobile toolchain is required.
+The npm packages are `@retrobreeze/supagame-cli`, `@retrobreeze/supagame-sdk` and
+`@retrobreeze/supagame-contracts`, version 0.1.0; the executable is `supagame`. All packages
 are private until publication is separately approved.
 
 ## Install in your game
@@ -51,13 +53,14 @@ unreadable origin secrets have an explicit migration path; see the
 
 ## Local development
 
-Use Node.js **24 LTS** (`.node-version` pins 24.22.2) and pnpm **12.18.0**.
+Use Node.js **24 or 26** (`^24.0.0 || ^26.0.0`; `.node-version` pins 24.22.2)
+and pnpm **12.18.0**.
 Install that pnpm version using your preferred package-manager setup, for example
 `npm install --global pnpm@12.18.0`, then run from this repository:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @supagame/cli dev --help
+pnpm --filter @retrobreeze/supagame-cli dev --help
 pnpm test
 pnpm typecheck
 pnpm lint
@@ -68,9 +71,9 @@ node packages/cli/dist/cli.js --help
 
 `pnpm typecheck` checks tests and configuration as well as each package.
 `pnpm -r typecheck`, `pnpm -r lint` and `pnpm -r build` check the workspace
-packages individually. `pnpm --filter @supagame/cli test` and
-`pnpm --filter @supagame/contracts test` select their respective suites.
-`pnpm --filter @supagame/sdk-ts test` runs SDK unit/browser tests;
+packages individually. `pnpm --filter @retrobreeze/supagame-cli test` and
+`pnpm --filter @retrobreeze/supagame-contracts test` select their respective suites.
+`pnpm --filter @retrobreeze/supagame-sdk test` runs SDK unit/browser tests;
 `pnpm test:sdk:integration` uses the local stack started with `pnpm api:start`.
 The default TypeScript unit tests need no Supabase credentials or Docker stack. Database
 tests use the local fixture below. Deno HTTP tests and local Edge integration
@@ -322,7 +325,7 @@ known forward-only releases locally. Games call the HTTP API directly.
 
 ## Local CLI setup and module staging
 
-Build with `pnpm --filter @supagame/cli build`. From a developer's existing
+Build with `pnpm --filter @retrobreeze/supagame-cli build`. From a developer's existing
 Supabase project root, use the resulting executable (or its absolute Node path):
 
 ```sh
@@ -359,9 +362,9 @@ A fresh `supagame.config.json` is:
 The reference above is a placeholder. Manifest validation rejects unknown fields,
 unsupported formats, invalid module/version records and invalid or duplicate board
 definitions. Optional `origins` stores a normalized list of public browser origins;
-old manifests remain valid. Module records map `core`, `leaderboards` and optional
-`live-leaderboards` to release versions;
-installation sets both to `0.1.0`. The `leaderboard create` command records entries
+old manifests remain valid. Module records map `core`, `leaderboards` and optional `live-leaderboards`,
+`achievements`, `cloud-saves` and `admin` to installed module versions.
+The current inventory uses `0.1.4`, independent of npm package version `0.1.0`. The `leaderboard create` command records entries
 in `leaderboards`. Its validated definition shape is
 `{ id, kind, sortDirection, keepBest: true, minValue, maxValue }`, with safe-integer
 or null bounds.
@@ -415,7 +418,7 @@ inspect `.supagame-stage`, remove only that temporary staging directory, then re
 Never commit staging backups. Multiple files are not a power-loss-atomic transaction;
 there is no deployment or database operation to undo.
 
-Run `pnpm --filter @supagame/cli test` for CLI, filesystem and built-asset tests.
+Run `pnpm --filter @retrobreeze/supagame-cli test` for CLI, filesystem and built-asset tests.
 The CLI tests use temporary directories; the copied Edge typecheck requires the
 locked Deno dependencies to be cached or available for download.
 
@@ -448,9 +451,9 @@ never edit an applied migration. Both creation and deployment require unique
 14-digit UTC-style `timestamp_name.sql` migration names; ambiguous or unsupported
 filenames fail instead of being silently omitted.
 
-Deployment uses **Supabase CLI 3.0.0** on `PATH`, the version whose flags and JSON
-protocol this adapter verifies. Other versions fail closed until their compatibility
-is tested. Supabase handles the developer's own authentication; this repository's
+Deployment supports exactly **Supabase CLI 3.0.0 or 3.1.0** on `PATH`;
+the adapter checks versions, required flags and JSON response shapes. Other
+versions fail closed until their compatibility is tested. Supabase handles the developer's own authentication; this repository's
 tests require no hosted credentials. The deployment command always requires an
 explicit reference matching the manifest and any local link metadata:
 
@@ -479,8 +482,12 @@ After consent it rechecks local files and remote history/function metadata, then
 
 ```text
 supabase db push --remote=<ref> --include-all --skip-vault --yes
-supabase functions deploy supagame --remote=<ref> --yes
+supabase functions deploy supagame --remote=<ref> --use-api --yes
 ```
+
+Hosted functions use server-side API bundling, so deployment does not require
+Docker. Local development and integration tests still use containers. Current
+templates need no static assets; configured `static_files` are rejected.
 
 Additional `--workdir` and structured-output flags select a private temporary copy
 of exactly the reviewed migrations and versioned function assets. Minimal temporary
@@ -528,7 +535,7 @@ Deployment cannot be atomic across PostgreSQL and Edge hosting:
   race. Migration history establishes applied versions, not the contents of an
   already-applied file, so preserve migration immutability in Git.
 
-`pnpm --filter @supagame/cli test` covers deployment with mocked process execution,
+`pnpm --filter @retrobreeze/supagame-cli test` covers deployment with mocked process execution,
 including zero mutation calls on unapproved attempts. `pnpm test:cli:db` runs generated
 SQL, escaping and real CLI dry-run checks in the fixed local PostgreSQL fixture.
 No automated test performs a hosted deployment.
@@ -547,7 +554,7 @@ supagame upgrade                                 # Stage only; never deploy
 
 Doctor never repairs files, changes settings, applies migrations, modifies records
 or deploys functions. Default diagnostics work offline without hosted credentials.
-Live inspection requires the pinned **Supabase CLI 3.0.0** on `PATH`. Remote mode
+Live inspection requires **Supabase CLI 3.0.0 or 3.1.0** on `PATH`. Remote mode
 requires a reference matching the manifest and available local link metadata;
 `--local` and `--remote` cannot be combined. Environment variables never choose a
 hosted destination. Read failures and unknown response formats are reported as
@@ -559,10 +566,11 @@ Every finding includes its provenance (`local`, `database`, or `remote`) and sta
 | --- | --- |
 | `HEALTHY` | The stated check passed against observed evidence. |
 | `WARNING` | Configuration needs attention, a newer release/pending migration exists, or known drift needs review. |
+| `ACTION REQUIRED` | A verified prerequisite needs operator intervention. |
 | `ERROR` | A required component, supported version, target agreement or security expectation failed. |
 | `CANNOT VERIFY` | The evidence was unavailable or the check was not requested. |
 
-Exit code **1** means an error was found; **2** means requested live evidence is
+Exit code **1** means an error or action-required finding was found; **2** means requested live evidence is
 incomplete; **0** means neither condition occurred (warnings can still be present).
 Default offline mode does not fail solely because live checks were not requested.
 The informational HTTP/CORS limitation does not affect the exit code; doctor does
@@ -600,12 +608,13 @@ in disposable scratch space with minimal configuration and no dotenv files, leav
 the selected project's files, modification times, configuration and cache untouched. All SQL
 is fixed catalog inspection, executed with `db query --read-only`; no runtime RPCs
 or player records are read. Hosted commands always carry `--remote=<ref>` and never
-`--yes`. See the official [read-only query documentation](https://supabase.com/docs/reference/cli/supabase-issue-bug)
+`--yes`. See the official [read-only query documentation](https://supabase.com/docs/reference/cli/supabase-db-query)
 for the database-enforced transaction mode. Management API reads and CLI cache files
 are handled in memory/scratch; raw errors that might contain credentials are withheld.
 
 The production inventory in `packages/cli/src/lib/versions.ts` currently contains
-**core 0.1.0, leaderboards 0.1.0 and optional live-leaderboards 0.1.0**. An intact installation reports
+**core, leaderboards, live-leaderboards, achievements, cloud-saves and admin at module
+version 0.1.4**, plus known historical inventories for upgrades. An intact current installation reports
 “Up to date; no upgrade available” and preserves file bytes and mtimes. Unknown,
 newer-than-supported or incompatible versions fail rather than guessing a migration
 path or downgrading. Missing/modified installed files require manual restoration;
@@ -630,14 +639,14 @@ commit staged changes, then use the separate explicitly confirmed deployment wor
 when ready. No reset, deletion, downgrade, automatic remediation or deployment runs
 from a maintenance command.
 
-Maintenance coverage is included in `pnpm --filter @supagame/cli test`.
+Maintenance coverage is included in `pnpm --filter @retrobreeze/supagame-cli test`.
 `pnpm test:cli:db` additionally checks the actual local CLI protocol and catalog
 security diagnostics against synthetic, rolled-back drift in the fixed Supabase
 fixture. Remote inspection tests use mocked process execution only.
 
 ## HTTP contract
 
-The [OpenAPI document](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/packages/contracts/openapi.yaml) defines the base
+The [OpenAPI document](https://github.com/RetroBreeze/supagame/blob/main/packages/contracts/openapi.yaml) defines the base
 path `/functions/v1/supagame/v1` on the developer's Supabase project URL.
 Every operation requires the project's **publishable** key in the `apikey`
 header. Authenticated operations additionally require
@@ -686,7 +695,7 @@ pnpm typecheck
 
 Commit the regenerated `packages/contracts/src/generated.ts` with the schema.
 Consumers use the named exports from `packages/contracts/src/types.ts` (or
-`@supagame/contracts` when linked as a workspace dependency). The generated
+`@retrobreeze/supagame-contracts` when linked as a workspace dependency). The generated
 types preserve nullability and enum values; TypeScript's `number` type cannot
 enforce safe-integer bounds, so runtime validation is still required.
 
@@ -780,16 +789,16 @@ session may make its identity unrecoverable. Range checks and per-identity rate
 limits are abuse mitigations, not complete anti-cheat protection: modified clients
 can submit plausible fabricated scores and create additional anonymous accounts.
 
-See the [design](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/docs/superpowers/specs/2026-11-08-supabase-game-services-design.md)
-and [implementation plan](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/docs/superpowers/plans/2026-11-08-supabase-game-services-v01.md).
+See the [design](https://github.com/RetroBreeze/supagame/blob/main/docs/superpowers/specs/2026-11-08-supabase-game-services-design.md)
+and [implementation plan](https://github.com/RetroBreeze/supagame/blob/main/docs/superpowers/plans/2026-11-08-supabase-game-services-v01.md).
 The supplied design retains its original draft wording; the plan records its
-approval on 2026-11-08. Only Tasks 1–9 are implemented here. Multiplayer, achievements,
-cloud saves, friends, seasons, real-time broadcasts, native engine SDKs, and
-multi-game tenancy remain outside v0.1.
+approval on 2026-11-08. Subsequent approved work added optional Live Leaderboards,
+Achievements, Cloud Saves, account recovery and local administration. Multiplayer,
+friends, seasons, native engine SDKs and multi-game tenancy remain outside this release.
 
 ## Licence
 
-[MIT](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/LICENSE), copyright 2026 Supabase Game Services contributors.
+[MIT](https://github.com/RetroBreeze/supagame/blob/main/LICENSE), copyright 2026 Supabase Game Services contributors.
 
 
 ## v0.1 full verification
@@ -814,6 +823,7 @@ pnpm test:db
 pnpm test:cli:db
 pnpm test:edge:integration
 pnpm test:sdk:integration
+pnpm test:cli:db # verify SDK teardown leaves a healthy fixture
 pnpm db:stop
 pnpm test:e2e
 ```
@@ -825,7 +835,7 @@ are isolated from the stable regression fixture and other projects. Only those
 test-owned temporary resources are removed. A separate `pnpm test:packages` checks
 tarballs/declarations/browser bundling without requiring Docker.
 
-[GitHub Actions](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/.github/workflows/ci.yml) runs unit/package and local-integration
+[GitHub Actions](https://github.com/RetroBreeze/supagame/blob/main/.github/workflows/ci.yml) runs unit/package and local-integration
 jobs with pinned tool/action versions. It has no publish/deploy job or hosted
 secrets. See [verification and release gates](https://github.com/RetroBreeze/supagame/wiki/Verification) for measured
 results and explicit limits of local evidence.
@@ -837,8 +847,9 @@ with `supagame add live-leaderboards`, with private database Broadcast, SDK
 subscriptions and transient rank-change events. Ordinary leaderboards remain
 independent of this optional module.
 
-**Planned:** Achievements, Cloud saves, Live events, Seasons, Multiplayer,
-Ghosts/replays, Friends, Developer dashboard, Native SDKs.
+**Outside the current release:** live events, seasons, multiplayer, ghosts/replays,
+friends, a hosted developer dashboard and native SDKs. Achievements, Cloud Saves
+and local administration are implemented as described below.
 
 The optional [Achievements module](https://github.com/RetroBreeze/supagame/wiki/Achievements) awards permanent unlocks
 from accepted leaderboard scores, with player progress, historical backfill,
@@ -863,7 +874,7 @@ Install with `supagame add admin` after upgrading module templates. The optional
 module provides generation-based leaderboard resets, disable/enable, reversible
 score moderation, player submission restrictions and audit history. Every
 mutation requires a reason and explicit confirmation; all support read-only
-`--dry-run`. See [Admin documentation](https://github.com/RetroBreeze/supagame/wiki/Admin). CLI 0.1.5 also bundles a
+`--dry-run`. See [Admin documentation](https://github.com/RetroBreeze/supagame/wiki/Admin). The 0.1.0 npm CLI also bundles a
 [local dashboard](https://github.com/RetroBreeze/supagame/wiki/Admin-Dashboard), launched with
 `supagame admin dashboard --remote` or `--local`. No hosted administrative
 endpoint is installed.

@@ -1,7 +1,7 @@
 # Optional Admin (CLI first)
 
 Admin is for trusted Supabase project operators. Its optional local dashboard installs no hosted service or
-public administrative API. Use Node 24 and Supabase CLI 3.0.0 with your existing
+public administrative API. Use Node 24 or 26 and Supabase CLI 3.0.0 or 3.1.0 with your existing
 Supabase login (or existing supported CLI environment credentials). Never put
 operator credentials in a game bundle, browser, repository or shared log.
 

@@ -8,7 +8,7 @@ automatically merged, deleted, or assigned another user's identity.
 
 ```ts
 import { createClient } from '@supabase/supabase-js';
-import { createGameServices } from '@supagame/sdk-ts';
+import { createGameServices } from '@retrobreeze/supagame-sdk';
 
 const supabase = createClient(projectUrl, publishableKey, {
   auth: { flowType: 'pkce', detectSessionInUrl: false },
@@ -307,8 +307,8 @@ Google credentials must be created by the developer. Following the
 2. Create an OAuth client with application type **Web application**. Add the app's
    HTTPS origin and any localhost development origins as authorized JavaScript origins.
 3. Set the authorized redirect URI to
-   `https://ttwppnsnxcighfcesxhf.supabase.co/auth/v1/callback` for the specified hosted
-   project. For another project, use its own Auth callback. This is distinct from the
+   `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` using your own hosted
+   project reference. This is distinct from the
    application's callback URL.
 4. Keep Client ID/Client Secret in the developer environment or set them in Supabase's
    Google provider settings. Never add them to Vite variables or source control.
@@ -333,9 +333,9 @@ Hosted read-only preview/diagnostics (requires a developer Management API token 
 `SUPABASE_ACCESS_TOKEN`):
 
 ```sh
-supagame auth doctor --remote --project-ref ttwppnsnxcighfcesxhf \
+supagame auth doctor --remote --project-ref YOUR_PROJECT_REF \
   --redirect http://localhost:5173/ --redirect https://game.example/
-supagame auth configure --remote --project-ref ttwppnsnxcighfcesxhf \
+supagame auth configure --remote --project-ref YOUR_PROJECT_REF \
   --enable-google --redirect http://localhost:5173/ \
   --redirect https://game.example/ --dry-run
 ```

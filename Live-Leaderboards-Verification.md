@@ -1,5 +1,10 @@
 # Live Leaderboards verification — 10 November 2026
 
+> Historical verification record. Versions, package names, commands and limitations below
+> describe the dated run, not current installation requirements. For v0.1.0 use the
+> [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
+> [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
+
 Local synthetic data only; no hosted scores, migrations or settings were changed.
 Supagame final checks used Node 24.22.2 and pnpm 12.18.0. The system Node 26 and
 shell-only pnpm launcher initially prevented subprocess packaging; isolated tools

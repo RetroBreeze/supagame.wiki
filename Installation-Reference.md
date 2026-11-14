@@ -21,9 +21,16 @@ or custom issuers need review; they are not copied to hosted configuration.
 
 ## Hosted operations and consent
 
-Deployment uses the pinned Supabase CLI **3.0.0**, explicit `--remote=<ref>`, its
-supported Management API transport and existing saved login. No credential-store
-internals or dashboard automation are used. No upgrade to CLI 3.1.0 is included.
+Use Node.js **24 or 26** (`^24.0.0 || ^26.0.0`) and Supabase CLI **3.0.0 or 3.1.0**
+(`3.0.0 || 3.1.0`). Other CLI versions fail closed. Follow the [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart)
+for pre-publication tarballs, post-publication npm packages and TypeScript prerequisites.
+The repository development dependency remains pinned to 3.0.0.
+
+Deployment uses explicit `--remote=<ref>`, the supported Management API transport
+and the existing saved login. No credential-store internals or dashboard automation
+are used. Hosted functions use `--use-api` bundling without Docker; local development
+and integration tests still need a container runtime. Nonempty or malformed
+`static_files` configuration is rejected because API bundling cannot include it.
 
 The CLI uses three separate boundaries:
 
@@ -92,7 +99,7 @@ Supagame does not remove unrelated policies.
 
 The global `private_only` setting is not required for the SDK's explicitly private
 channels and is never changed. A readable configuration endpoint is not proof of
-service availability. CLI 3.0.0 does not expose suspension/service health; optionally
+service availability. The adapter does not obtain suspension/service health from the CLI; optionally
 export `SUPABASE_ACCESS_TOKEN` with read access for direct read-only Management API
 checks of [Realtime settings](https://supabase.com/docs/reference/api/v1-get-realtime-config)
 and [service health](https://supabase.com/docs/reference/api/v1-get-services-health).

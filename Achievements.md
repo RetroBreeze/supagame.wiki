@@ -1,10 +1,12 @@
 # Achievements
 
-Achievements is an optional game-agnostic module. Definitions belong to your installation, never to the SDK. Version 0.1.1 supports permanent unlocks for a **single accepted score at or above a threshold** on a descending leaderboard. Scores are not summed across runs.
+Achievements is an optional game-agnostic module. Definitions belong to your installation, never to the SDK. The current module supports permanent unlocks for a **single accepted score at or above a threshold** on a descending leaderboard. Scores are not summed across runs.
 
 ## Install and configure
 
-Use the matching 0.1.1 CLI, contracts and SDK packages. Existing 0.1.0 installations first run:
+Install the 0.1.0 npm packages using the [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart).
+Their bundled module inventory is 0.1.4, independent of npm versions. For an existing
+installation, preview and stage any known module upgrade before adding Achievements:
 
 ```sh
 supagame upgrade --dry-run
@@ -26,7 +28,7 @@ Replace `coins` with your existing descending board ID. The deployment command p
 ## Retrieval and events
 
 ```ts
-import { createGameServices } from '@supagame/sdk-ts';
+import { createGameServices } from '@retrobreeze/supagame-sdk';
 const game = createGameServices({ supabase });
 await game.players.ensureAnonymousSession();
 const all = await game.achievements.listAchievements();
@@ -50,7 +52,7 @@ Subscriptions use serialized polling (default three seconds, minimum 250ms). Ini
 ## Headless notification queue
 
 ```ts
-import { createAchievementQueue } from '@supagame/sdk-ts';
+import { createAchievementQueue } from '@retrobreeze/supagame-sdk';
 const queue = createAchievementQueue(game.achievements, {
   durationMs: 4000, limit: 50, paused: true,
 });
@@ -67,9 +69,9 @@ The queue is framework-independent and imports no DOM code. Multiple unlocks use
 ## Optional browser renderer
 
 ```ts
-import { mountAchievementNotifications } from '@supagame/sdk-ts/browser';
+import { mountAchievementNotifications } from '@retrobreeze/supagame-sdk/browser';
 const notifications = mountAchievementNotifications(game.achievements, {
-  container: document.querySelector('#notifications')!,
+  container: document.querySelector<HTMLElement>('#notifications')!,
   className: 'my-achievement', durationMs: 4500,
   iconText: id => id === 'coin' ? '🪙' : '★',
 });
@@ -88,4 +90,4 @@ These guarantees establish consistency with accepted leaderboard results, not pr
 
 ## Limits and extension points
 
-Only descending `score_threshold` conditions are supported today. Ascending times, cumulative totals, manual/client claims, seasons and Cloud Saves are not implemented. Additional trusted evaluators can write the same permanent unlock table, with additive condition-schema migrations; retrieval and renderers need no condition-specific rewrite. Catalog retrieval is one indexed join and returns the complete catalog; exceptionally large catalogs would need pagination. Polling is intentionally portable and best effort, not a durable notification inbox. No hosted installation is verified by local tests.
+Only descending `score_threshold` conditions are supported today. Ascending times, cumulative totals, manual/client claims, seasons and achievement conditions based on Cloud Saves are not implemented. Additional trusted evaluators can write the same permanent unlock table, with additive condition-schema migrations; retrieval and renderers need no condition-specific rewrite. Catalog retrieval is one indexed join and returns the complete catalog; exceptionally large catalogs would need pagination. Polling is intentionally portable and best effort, not a durable notification inbox. No hosted installation is verified by local tests.

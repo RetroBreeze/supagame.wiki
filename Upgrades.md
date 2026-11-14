@@ -2,9 +2,11 @@
 
 `supagame.config.json` is version-controlled installation intent:
 `formatVersion: 1`, selected `projectRef`, installed `modules` and declarative
-`leaderboards`. The current authoritative inventory contains only **core 0.1.0**
-and **leaderboards 0.1.0**. No newer production release or fabricated migration
-exists to demonstrate an upgrade.
+`leaderboards`. The current bundled inventory uses **module version 0.1.4** for
+core, leaderboards and optional live-leaderboards, achievements, cloud-saves and admin.
+It retains known predecessor inventories 0.1.0–0.1.3 for supported upgrade paths.
+These are schema/module versions, independent of the proposed **npm version 0.1.0**.
+Do not rewrite an existing manifest version to match the npm package version.
 
 ## Inspect before changing anything
 
@@ -22,7 +24,7 @@ adds migration-ledger/catalog checks against the running local stack. Remote mod
 requires an explicit ref matching the manifest and link metadata; it never infers
 a target. Local and remote modes cannot be combined.
 
-Statuses are **healthy**, **warning**, **error** and **cannot verify**. Missing
+Statuses are **healthy**, **warning**, **error**, **action required** and **cannot verify**. Missing
 remote credentials, unsupported CLI responses, unavailable inspection or evidence
 of drift are reported, not treated as success. Doctor never changes local files,
 Auth settings, functions, migrations or database records. A schema version inferred
@@ -36,9 +38,10 @@ npx --no-install supagame upgrade --dry-run
 npx --no-install supagame upgrade
 ```
 
-For an intact 0.1.0 installation these report **up to date; no upgrade available**.
-The dry run and a repeated real run produce no changes. Upgrade is local staging,
-never deployment. Future paths must exist in the version inventory and use known
+For an intact installation already at module version 0.1.4 these report
+**up to date; no upgrade available**. Older supported inventories can stage
+forward upgrades to 0.1.4; repeat runs then produce no changes. Upgrade is local
+staging, never deployment. Paths must exist in the version inventory and use known
 additive migrations/versioned assets. Unsupported/newer installed versions,
 incompatible core/leaderboards pairs, missing historical migrations and modified
 assets cause actionable errors. Fixture tests cover future-version behavior.

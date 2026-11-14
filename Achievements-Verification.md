@@ -1,5 +1,10 @@
 # Achievements local verification — 10 November 2026
 
+> Historical verification record. Versions, package names, commands and limitations below
+> describe the dated run, not current installation requirements. For v0.1.0 use the
+> [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
+> [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
+
 No packages were published, repositories pushed, or hosted Supabase state changed.
 All database/API integration tests used synthetic identities in local fixtures.
 

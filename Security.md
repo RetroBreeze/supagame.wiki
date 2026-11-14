@@ -11,22 +11,22 @@ not an independent audit, penetration test or hosted deployment certification.
 
 | Area | Implemented controls and evidence |
 | --- | --- |
-| Table access | RLS enabled on all four tables. `anon`/`authenticated` have no direct INSERT/UPDATE/DELETE on protected tables. Column grants omit hidden flags and idempotency keys; policies hide players/disabled boards. pgTAP, direct REST and E2E assertions cover denials. |
+| Table access | RLS protects the core/leaderboard tables. `anon`/`authenticated` have no direct INSERT/UPDATE/DELETE on protected score/configuration tables. Column grants omit hidden flags and idempotency keys; policies hide players. Disabled boards are hidden without Admin; Admin keeps their rankings readable while blocking submissions. pgTAP, direct REST and E2E assertions cover denials. |
 | Submission events | `sg_private` has no API schema usage/table grants and is not exposed through PostgREST. No API route or DTO returns events. |
-| Definer functions | Only profile operations and submission need `SECURITY DEFINER`; all use `search_path = ''`, qualified references, `auth.uid()` and narrow authenticated EXECUTE grants. PUBLIC/default/service-role grants are revoked. |
+| Definer functions | Core profile operations and score submission use `SECURITY DEFINER`, `search_path = ''`, qualified references, `auth.uid()` and narrow authenticated EXECUTE grants. Optional modules add further definers with their own authorization and grants; see their security sections below. |
 | Read functions | Ranking/list/standing functions use `SECURITY INVOKER`, fixed search paths and RLS. Dynamic ranking SQL selects only fixed ASC/DESC fragments; caller values remain SQL parameters. |
 | HTTP authentication | `verify_jwt=false` supports mixed public/protected routes. `@supabase/server` verifies a publishable key for every application request and a signed user JWT for protected routes, including issuer, audience, expiry, authenticated role and UUID subject. Secret keys cannot satisfy the user path. |
 | Database identity | Caller-scoped RPC clients propagate the verified user JWT. No client-provided player ID or admin client is used. SQL independently derives identity and validates score/bounds/board state. |
 | Atomicity | Per-player/board transaction advisory locks serialize quota, replay and writes. Conditional upserts never worsen a best. Concurrency tests exercise different scores, duplicates, quota edges and first profile creation. |
-| Error/data handling | Strict bodies, safe integers, 4 KiB limit, bounded returned pages and explicit error mapping. Moderation flags, database details, credentials and stack traces are absent from public DTOs. |
-| Deployment | Exact explicit project ref must match manifest/link metadata. Pinned CLI 3.0.0 inspection previews **all** pending migrations, including unrelated SQL. Explicit confirmation precedes mutation; inputs/remote state are rechecked. Partial outcomes are journaled and not blindly retried. |
+| Error/data handling | Strict bodies, safe-integer scores, 4 KiB profile/score request limits, bounded leaderboard pages and explicit error mapping. Cloud Saves uses a separate 2 MiB Edge JSON envelope limit plus configured database quotas. Moderation flags, database details, credentials and stack traces are absent from public DTOs. |
+| Deployment | Exact explicit project ref must match manifest/link metadata. Supported CLI 3.0.0/3.1.0 inspection previews **all** pending migrations, including unrelated SQL. Explicit confirmation precedes mutation; inputs/remote state are rechecked. Partial outcomes are journaled and not blindly retried. |
 | Browser packages | Tarball allowlists, generated DTO/assets checks, browser bundling and a real Chromium E2E test. Build canaries and local privileged-key values are checked absent from the built demo. Only public config is selected for the bundle. |
 
 The security-sensitive implementations are in
-[core migrations](https://github.com/RetroBreeze/supagame/tree/daa9a9aad49532fdfa6eda411cd2dd8143523175/modules/core/migrations),
-[leaderboard migrations](https://github.com/RetroBreeze/supagame/tree/daa9a9aad49532fdfa6eda411cd2dd8143523175/modules/leaderboards/migrations),
-[Edge authentication](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/modules/leaderboards/functions/supagame/auth.ts), and
-[CLI deployment](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/packages/cli/src/commands/deploy.ts).
+[core migrations](https://github.com/RetroBreeze/supagame/tree/main/modules/core/migrations),
+[leaderboard migrations](https://github.com/RetroBreeze/supagame/tree/main/modules/leaderboards/migrations),
+[Edge authentication](https://github.com/RetroBreeze/supagame/blob/main/modules/leaderboards/functions/supagame/auth.ts), and
+[CLI deployment](https://github.com/RetroBreeze/supagame/blob/main/packages/cli/src/commands/deploy.ts).
 Existing runtime code and the OpenAPI contract were preserved during Task 11.
 
 ## Threats these controls do not solve
@@ -56,7 +56,8 @@ Existing runtime code and the OpenAPI contract were preserved during Task 11.
   can move entries. Restart pagination when current consistency matters.
 - **Hidden is not a ban.** Hidden players are excluded from rankings; the setting
   does not disable their Auth identity or revoke their ability to submit/update
-  their own profile. Moderation tools are outside v0.1.
+  their own profile. The optional Admin module separately supports reversible
+  score-submission restrictions; it does not ban the Supabase Auth account.
 - **Browser storage/XSS.** Supabase's default browser session storage can be read
   by compromised same-origin JavaScript. Secure the host app, dependencies, CSP,
   redirects and storage. No native secure-storage adapter ships here.
@@ -143,6 +144,13 @@ or hosted infrastructure. Existing local security regressions and source review
 are complementary checks, not a guarantee that no vulnerabilities exist.
 
 ## Optional Admin
+
+Optional modules extend the base security model. See
+[Live Leaderboards](https://github.com/RetroBreeze/supagame/wiki/Live-Leaderboards),
+[Achievements](https://github.com/RetroBreeze/supagame/wiki/Achievements),
+[Cloud Saves](https://github.com/RetroBreeze/supagame/wiki/Cloud-Saves) and
+[Accounts](https://github.com/RetroBreeze/supagame/wiki/Accounts) for their identity,
+grant, storage and lifecycle boundaries.
 
 See [Admin trust boundaries](https://github.com/RetroBreeze/supagame/wiki/Admin#trust-boundaries-and-bootstrap). Operator
 credentials stay in the trusted Supabase CLI process. Private functions, RLS,

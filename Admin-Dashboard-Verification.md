@@ -1,5 +1,10 @@
 # Admin Dashboard v1 verification
 
+> Historical verification record. Versions, package names, commands and limitations below
+> describe the dated run, not current installation requirements. For v0.1.0 use the
+> [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
+> [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
+
 Initial CLI 0.1.5 implementation and testing used Node 24.22.2, Supabase CLI 3.0.0 and synthetic local
 fixtures only. No hosted project was contacted or modified. No Vaccoin files were
 changed. No database migration, public SDK API or Edge Function route was added.

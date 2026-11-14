@@ -44,11 +44,13 @@ Start with the [quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickst
 ## Repository references
 
 - [Source repository](https://github.com/RetroBreeze/supagame)
-- [TypeScript SDK README](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/packages/sdk-ts/README.md)
-- [Browser demo](https://github.com/RetroBreeze/supagame/tree/daa9a9aad49532fdfa6eda411cd2dd8143523175/examples/browser-demo)
-- [OpenAPI contract](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/packages/contracts/openapi.yaml)
-- [Designs and implementation plans](https://github.com/RetroBreeze/supagame/tree/daa9a9aad49532fdfa6eda411cd2dd8143523175/docs/superpowers)
-- [Changelog](https://github.com/RetroBreeze/supagame/blob/daa9a9aad49532fdfa6eda411cd2dd8143523175/CHANGELOG.md)
+- [TypeScript SDK README](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md)
+- [Browser demo](https://github.com/RetroBreeze/supagame/tree/main/examples/browser-demo)
+- [OpenAPI contract](https://github.com/RetroBreeze/supagame/blob/main/packages/contracts/openapi.yaml)
+- [Designs and implementation plans](https://github.com/RetroBreeze/supagame/tree/main/docs/superpowers)
+- [Release preparation](https://github.com/RetroBreeze/supagame/blob/main/RELEASING.md)
+- [CLI compatibility](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md)
+- [Changelog](https://github.com/RetroBreeze/supagame/blob/main/CHANGELOG.md)
 
 ## Editing documentation
 
@@ -61,5 +63,5 @@ git clone git@github.com:RetroBreeze/supagame.wiki.git
 
 Update Home and the sidebar when adding or renaming pages. Design and implementation
 plans remain under `docs/superpowers/` in the source repository, alongside package
-and example READMEs. Source links in this migration are pinned to the documented
-revision so they remain valid when repository files move.
+and example READMEs. Current guide links follow `main`; dated verification records retain their
+historical revision links and results.

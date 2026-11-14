@@ -4,7 +4,9 @@ Cloud Saves stores player-owned JSON and binary progress in the developer's Supa
 
 ## Quickstart
 
-Use Node 24 and the matching CLI/SDK/contracts packages (0.1.2).
+Use Node 24 or 26 (`^24.0.0 || ^26.0.0`) and the CLI/SDK/contracts npm packages
+version 0.1.0 from the [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart).
+These bundle module inventory 0.1.4; installed module versions are independent of npm versions.
 
 ```sh
 supagame upgrade --dry-run   # existing installations: inspect known forward-only upgrades
@@ -18,7 +20,7 @@ supagame deploy --project-ref YOUR_PROJECT_REF
 The final command displays the exact destination and pending migrations and asks for confirmation. Installation, upgrade, and quota configuration only stage local files. Nothing creates a bucket or changes hosted policies until the reviewed migrations are deployed. The shared API runtime currently travels with the leaderboards module; Cloud Saves installs that dependency and Core automatically. You need not create a leaderboard.
 
 ```ts
-import { createGameServices, SaveConflictError } from '@supagame/sdk-ts';
+import { createGameServices, SaveConflictError } from '@retrobreeze/supagame-sdk';
 const supagame = createGameServices({ supabase }); // your existing Supabase client
 await supagame.players.ensureAnonymousSession(); // reuses existing accounts
 
@@ -95,8 +97,8 @@ Binary hashing requires HTTPS or localhost (`crypto.subtle`). Standard uploads r
 The core SDK has no DOM dependency. Supply an atomic persistence adapter; the optional browser export uses IndexedDB transactions with strict durability and stores Blobs as well as JSON.
 
 ```ts
-import { createOfflineSaves } from '@supagame/sdk-ts';
-import { createIndexedDbStore, watchSaveConnectivity } from '@supagame/sdk-ts/browser';
+import { createOfflineSaves } from '@retrobreeze/supagame-sdk';
+import { createIndexedDbStore, watchSaveConnectivity } from '@retrobreeze/supagame-sdk/browser';
 const local = createOfflineSaves({
   saves: supagame.saves,
   store: createIndexedDbStore('my-game-saves'),

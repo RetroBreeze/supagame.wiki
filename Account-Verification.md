@@ -1,5 +1,10 @@
 # Account linking verification — 10 November 2026
 
+> Historical verification record. Versions, package names, commands and limitations below
+> describe the dated run, not current installation requirements. For v0.1.0 use the
+> [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
+> [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
+
 This records the initial 0.1.3 implementation. See the [0.1.4 cancellation and server-recovery follow-up](https://github.com/RetroBreeze/supagame/wiki/Account-Recovery-Verification) for current recovery behavior and verification.
 
 Runtime: Node **24.22.2** (official Linux x64 archive checked against published SHA-256).

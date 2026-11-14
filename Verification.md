@@ -1,5 +1,10 @@
 # v0.1 verification and release gates
 
+> Historical verification record. Versions, package names, commands and limitations below
+> describe the dated run, not current installation requirements. For v0.1.0 use the
+> [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
+> [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
+
 Task 11 was implemented on `task-11-release-readiness`, based on Task 10 correction
 `65aecd6eafd21e7a49ff201f5da039f417184aa9`. Verification below was executed locally
 on 9 November 2026 with Node 24.22.2, pnpm 12.18.0, Supabase CLI 3.0.0, Deno 2.9.6,

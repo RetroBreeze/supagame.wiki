@@ -3,7 +3,8 @@
 Install the optional gaming feature with `supagame add live-leaderboards`.
 It automatically stages core and leaderboards when absent. Existing ordinary
 leaderboard installations do not receive this migration unless selected.
-All three modules currently use version 0.1.0. `add --dry-run`, `upgrade --dry-run`,
+The npm packages are version 0.1.0; the current module inventory uses version 0.1.4.
+Package versions and installed schema/module versions are independent. `add --dry-run`, `upgrade --dry-run`,
 `doctor`, immutable migration checks and explicit deploy confirmation use the
 existing provisioning system. No changes to existing HTTP routes are required.
 

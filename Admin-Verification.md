@@ -1,5 +1,10 @@
 # Admin verification — 11 November 2026
 
+> Historical verification record. Versions, package names, commands and limitations below
+> describe the dated run, not current installation requirements. For v0.1.0 use the
+> [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
+> [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
+
 All operations used local synthetic fixtures. No hosted SQL, deploy, push or
 publication was performed. Vaccoin was inspected read-only and was not modified.
 

@@ -1,13 +1,13 @@
 # Local Admin Dashboard v1
 
-The dashboard is bundled with `@supagame/cli` 0.1.6. It administers **one configured
+The dashboard is bundled with `@retrobreeze/supagame-cli` 0.1.0. It administers **one configured
 project per launch** using the existing optional Admin module. It does not deploy
 anything, install a hosted service or add public Edge Function endpoints. No new
 database migration is required; Admin module 0.1.4 remains unchanged.
 
 ## Prerequisites and installation
 
-- Node 24 and Supabase CLI 3.0.0 on the machine running the dashboard.
+- Node 24 or 26 (`^24.0.0 || ^26.0.0`) and Supabase CLI 3.0.0 or 3.1.0.
 - A game directory with `supagame.config.json`, `supabase/config.toml`, consistent
   link metadata, and the Admin module installed and applied to the selected database.
 - Existing Supabase CLI operator authentication (for example `supabase login`,
@@ -20,12 +20,13 @@ operator access token. Never put those credentials into the launch-code field.
 To build and install an unpublished local tarball without deploying:
 
 ```sh
-cd ~/Projects/supagame
-pnpm build
+cd /path/to/supagame
+pnpm install --frozen-lockfile
 mkdir -p /tmp/supagame-dashboard-pack
-pnpm --filter @supagame/cli pack --pack-destination /tmp/supagame-dashboard-pack
-cd ~/Projects/vaccoin
-npm install --save-dev /tmp/supagame-dashboard-pack/supagame-cli-0.1.6.tgz
+pnpm --filter @retrobreeze/supagame-cli pack --pack-destination /tmp/supagame-dashboard-pack
+cd /path/to/your-game
+npm install --save-dev /tmp/supagame-dashboard-pack/retrobreeze-supagame-cli-0.1.0.tgz
+npm install --save-dev --save-exact supabase@3.1.0
 ```
 
 Use your game's package manager equivalent if it uses pnpm. The install updates
@@ -191,7 +192,7 @@ sessions. Browser extensions are outside CSP's protection.
   `--workdir`. Install and deploy Admin separately using the existing CLI workflow.
 - **Reference mismatch:** reconcile manifest and Supabase link metadata. The
   dashboard deliberately does not offer a project selector or override.
-- **Authentication/operator denied:** verify `supabase --version` is 3.0.0 and
+- **Authentication/operator denied:** verify `supabase --version` is 3.0.0 or 3.1.0 and
   authenticate with the existing CLI. Run `supagame admin doctor --remote
   --project-ref <ref>` (or `--local`). A player JWT or service-role API key is not
   sufficient for these operator-only functions.
