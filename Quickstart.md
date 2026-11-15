@@ -1,126 +1,62 @@
 # Install Supagame in your game
 
-Supagame adds player identities, leaderboards and optional live updates to **your
-Supabase project**. You choose the game features and browser addresses; the CLI
-prepares the database, permissions, functions and hosted prerequisites.
+Supagame provisions services into your own Supabase project. Unity, Godot,
+Unreal, browser games and custom engines use the same HTTP API. No native-engine
+SDK is bundled; the optional TypeScript SDK is independent of CLI setup.
 
-## Install
+## Install the provisioning tools
 
-Use **Node.js 24 or 26** (`^24.0.0 || ^26.0.0`). Supagame supports exactly
-**Supabase CLI 3.0.0 and 3.1.0**; other versions are rejected. The examples select
-3.1.0 and save it exactly to prevent upgrades to an untested version.
-The first npm release is **0.1.0** for all three packages. Publication remains
-disabled; the registry installation below is for use only after publication.
+Use Node.js **24 or 26** and exactly Supabase CLI **3.0.0 or 3.1.0**. These are
+provisioning tools, not runtime requirements for your game.
 
-### Before npm publication: local tarballs
-
-Obtain these three archives from the maintainer. Installing them in a game does
-not require a Supagame checkout or pnpm:
-
-- `retrobreeze-supagame-contracts-0.1.0.tgz`
-- `retrobreeze-supagame-sdk-0.1.0.tgz`
-- `retrobreeze-supagame-cli-0.1.0.tgz`
-
-To build the archives yourself, run these commands from the Supagame checkout
-using pnpm **12.18.0** and a supported Node version:
+Version 0.1.0 remains unpublished. Obtain/build the CLI tarball following
+[RELEASING.md](https://github.com/RetroBreeze/supagame/blob/main/RELEASING.md), then:
 
 ```sh
-pnpm install --frozen-lockfile
-mkdir -p dist/release
-pnpm --dir packages/contracts pack --pack-destination ../../dist/release
-pnpm --dir packages/sdk-ts pack --pack-destination ../../dist/release
-pnpm --dir packages/cli pack --pack-destination ../../dist/release
+npm install -D /ABSOLUTE/PATH/retrobreeze-supagame-cli-0.1.0.tgz
+npm install -D --save-exact supabase@3.1.0
+npx --no-install supagame init
 ```
 
-`pnpm pack` rebuilds and validates the artifacts and converts the SDK's workspace
-dependency to contracts `0.1.0`. Do not use `npm pack` directly on the workspace
-SDK or disable the prepack scripts. These commands do not publish anything.
+After publication, the first command can instead install
+`@retrobreeze/supagame-cli@0.1.0` from npm. The executable name is `supagame`.
+Generic setup requires neither a language SDK nor a framework configuration.
+Hosted API bundling requires no Docker; local backend tests require containers.
 
-From your game directory, replace `/ABSOLUTE/PATH` with the archive directory:
+## Guided project setup
+
+Run `npx --no-install supagame init` from your game root. The terminal wizard checks
+your environment and existing configuration, checks Supabase account access,
+offers the official login flow, and lets you choose a project or enter its ref.
+It never silently changes a linked project. Choose services; all current optional
+modules include Core/Leaderboards prerequisites. Admin is an operator feature.
+
+Browser origins are optional: native games can skip them. Browser games use exact
+scheme/host/port origins, without paths or wildcards. Existing origins are kept.
+Optionally export public connection details. Review every planned file and confirm
+once. Cancellation writes no project files; initialization never deploys.
 
 ```sh
-npm install /ABSOLUTE/PATH/retrobreeze-supagame-contracts-0.1.0.tgz /ABSOLUTE/PATH/retrobreeze-supagame-sdk-0.1.0.tgz @supabase/supabase-js@2.119.0
-npm install --save-dev /ABSOLUTE/PATH/retrobreeze-supagame-cli-0.1.0.tgz
-npm install --save-dev --save-exact supabase@3.1.0
+npx --no-install supagame leaderboard create arcade
+# If Achievements was selected and arcade is descending:
+npx --no-install supagame achievement create first-win
 ```
 
-Supply contracts and SDK together: contracts is not yet available from npm.
+Definition commands guide missing settings, show a summary and ask before writing.
+They reuse immutable definitions and forward-only migrations. Keep-best is always
+true. Use `none` for unbounded scores. `--dry-run` previews without writing.
 
-### After npm publication: public packages
-
-Use this alternative only once the initial release is available on npm:
+For explicit automation, no prompts are needed:
 
 ```sh
-npm install @retrobreeze/supagame-contracts@0.1.0 @retrobreeze/supagame-sdk@0.1.0 @supabase/supabase-js@2.119.0
-npm install --save-dev @retrobreeze/supagame-cli@0.1.0
-npm install --save-dev --save-exact supabase@3.1.0
+npx --no-install supagame init --project-ref YOUR_PROJECT_REF --module leaderboards --no-interactive
+npx --no-install supagame leaderboard create arcade --type points --order desc --keep-best --min 0 --max 1000000 --no-interactive
+npx --no-install supagame config origins add https://game.example --dry-run --json
 ```
 
-The SDK also installs contracts transitively; an explicit contracts dependency is
-useful for consumers importing DTOs or the exported OpenAPI schema directly.
-Supabase's JavaScript client is the SDK's peer (`^2.119.0`, tested at `2.119.0`).
-
-### TypeScript prerequisites and executable
-
-For either installation method, TypeScript projects also need the Node declarations
-referenced by Supabase's types, including when targeting browsers:
-
-```sh
-npm install --save-dev @types/node@24.19.2
-npx --no-install supagame --help
-npx --no-install supabase --version
-```
-
-If `compilerOptions.types` is restricted in `tsconfig.json`, include `node`.
-These declarations do not add Node runtime polyfills. The SDK is ESM; use
-compatible TypeScript module resolution (for example NodeNext or Bundler).
-The executable name is `supagame`, despite the scoped npm package name.
-Other Wiki pages abbreviate commands as `supagame ...`; with a project-local
-installation, invoke them as `npx --no-install supagame ...` from your game root.
-
-If your project does not already provide TypeScript, the clean-consumer checks use
-`npm install --save-dev typescript@5.9.3`.
-
-Hosted Edge Function deployment uses Supabase CLI's **`--use-api`** bundling and
-**does not require Docker**. Local Supabase development and integration tests
-require Docker or another supported container runtime. Current Supagame templates
-need no static assets; configured `static_files` are rejected before deployment.
-
-## Create your project and sign in
-
-Create a project in Supabase, copy its project reference, then authenticate:
-
-```sh
-npx --no-install supabase login
-```
-
-The CLI reuses this login. Never put access tokens or privileged keys in game code.
-
-## Choose features and browser addresses
-
-Replace `YOUR_PROJECT_REF` with the reference of your new or existing project:
-
-```sh
-npx --no-install supagame init --project-ref YOUR_PROJECT_REF --origin http://localhost:5173
-npx --no-install supagame add leaderboards
-npx --no-install supagame add live-leaderboards
-npx --no-install supagame leaderboard create arcade --type points --order desc --keep-best --min 0 --max 1000000
-```
-
-`init` prepares a local Supabase configuration when one is absent and preserves
-existing settings. `--origin` is repeatable. It also prepares local browser
-configuration without exposing unrelated environment values. Choose each board's
-name, score range and whether larger (`desc`) or smaller (`asc`) is better.
-
-Add another browser address later:
-
-```sh
-npx --no-install supagame config origins add http://10.0.0.15:5173
-```
-
-Origins are exact scheme/host/port addresses. Wildcards, credentials and URL paths
-are rejected. Adding origins preserves existing entries. Local commands support
-`--dry-run` and can be repeated safely. Use `--workdir` to select another game root.
+CI, redirected input/output, `--json` and `--no-interactive` never wait for input.
+They do not authorize hosted changes. See [CLI](https://github.com/RetroBreeze/supagame/wiki/CLI)
+for options, stable JSON envelopes, exit codes, cancellation and export rules.
 
 ## Preview and deploy
 
@@ -152,7 +88,24 @@ Doctor reports **HEALTHY**, **ACTION REQUIRED**, **ERROR**, or **CANNOT VERIFY**
 code receipt or untested browser/WebSocket connection is reported honestly; a
 migration record alone never proves that Live Leaderboards works.
 
-Use your project's URL and **publishable** key in the game:
+Display or export the public values without choosing a framework:
+
+```sh
+npx --no-install supagame connection
+npx --no-install supagame connection --output supagame.connection.json
+```
+
+An export is optional and is not deployment configuration. It uses authenticated
+CLI access to obtain a verified project-bound publishable key, never a secret key.
+
+### Optional TypeScript integration
+
+For JavaScript/TypeScript clients only, install the SDK, contracts and Supabase
+client following [the SDK README](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md).
+Before publication, install contracts and SDK tarballs together. TypeScript also
+needs the documented Node declarations; this does not add Node runtime polyfills.
+Other engines use the [HTTP API](https://github.com/RetroBreeze/supagame/wiki/API).
+Use your project's URL and **publishable** key:
 
 ```ts
 import { createClient } from '@supabase/supabase-js';
@@ -212,8 +165,7 @@ modified files require review. Commit the manifest, migrations, staged function
 assets and Supabase configuration. Keep environment files and temporary receipts
 out of Git. Do not recreate or reset your project.
 
-Project creation, CLI authentication, choosing score rules/addresses and connecting
-your game remain your responsibilities. Suspended services, missing account
+Project creation, choosing game rules and connecting your client remain your responsibilities. The guided CLI assists with login, project/service selection and public connection details. Suspended services, missing account
 permissions, custom issuers or deliberate conflicting settings need operator review.
 Normal installation does not require navigating multiple dashboard pages.
 See [troubleshooting](https://github.com/RetroBreeze/supagame/wiki/Troubleshooting) for concrete remedies.

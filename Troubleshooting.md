@@ -28,6 +28,25 @@ Never interpret “cannot verify” as a successful security check.
 | Demo cannot start | Set the two public `.env.local` variables, restart Vite, enable anonymous Auth, create both boards, and allow the browser origin. Never substitute a secret key. |
 | Demo says retry previous attempt | A transport/response failure left the attempt uncertain. Select its original board and score and retry. Reload loses the demo's in-memory attempt key; production games should persist attempts when needed. |
 
+## Guided setup and connection exports
+
+- Prompts are absent in CI, redirected input/output, `--no-interactive` and JSON mode.
+  Supply required flags; an unattended invocation never waits for an answer.
+- Use `init --interactive` to revisit optional questions. Fully specified commands
+  retain their explicit behavior. `--dry-run` previews without local writes.
+- Discovery/login errors do not prove your session is absent: check network and
+  account permissions. Manual references allow local setup with hosted access
+  explicitly unverified. Connection export still needs readable public keys.
+- Missing modern publishable key: create one in project settings. Never use a
+  service-role/secret key, database password or access token as a replacement.
+- An export with different content needs `--replace`; unrelated files, another
+  project's exports and symlinks are refused. Custom URLs need a verified active
+  domain for this project. No key is derived from a project reference.
+- `doctor --verbose` lists individual successful file checks; JSON retains all
+  findings. Progress is static; `NO_COLOR` disables terminal colors.
+
+See [CLI](https://github.com/RetroBreeze/supagame/wiki/CLI) for schemas and examples.
+
 ## Local tests and Docker
 
 Use Node 24 or 26 (`^24.0.0 || ^26.0.0`) and the frozen pnpm lockfile. The regression fixture uses ports

@@ -1,5 +1,14 @@
 # Installation and hosted configuration reference
 
+## Guided initialization and automation
+
+See [CLI](https://github.com/RetroBreeze/supagame/wiki/CLI) for the complete guided
+setup, definition creation, JSON/exit contracts, `--no-interactive`, `--verbose`
+and optional connection export reference. `init` composes selected modules into
+one local transaction and never deploys. Browser origins and the TypeScript SDK
+are optional; all engines use the same backend API. Exports are derived public
+snapshots and are never read as deployment authority.
+
 ## Configuration ownership
 
 `supagame.config.json` format version 1 now accepts optional `origins: string[]`.
@@ -119,8 +128,8 @@ advisory. No raw provider error bodies, secret values or credentials are printed
 
 ## Prerequisites that remain outside automatic setup
 
-- Project creation, CLI login and appropriate account permissions.
-- Game rules, allowed browser addresses, client URL/publishable key and gameplay integration.
+- Project creation and appropriate account permissions; guided setup can offer the normal CLI login flow.
+- Game rules, optional browser addresses and gameplay integration; connection display/export can retrieve public project details.
 - Review of existing unreadable origin values, intentional conflicting settings,
   custom Auth issuers, signup restrictions/CAPTCHA and suspended services.
 - Authorization of every hosted deployment, including upgrades and retries.

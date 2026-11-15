@@ -3,6 +3,7 @@
 ## Getting started
 
 - [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart)
+- [CLI: guided setup and automation](https://github.com/RetroBreeze/supagame/wiki/CLI)
 - [Installation Reference](https://github.com/RetroBreeze/supagame/wiki/Installation-Reference)
 - [Local Development](https://github.com/RetroBreeze/supagame/wiki/Local-Development)
 - [Troubleshooting](https://github.com/RetroBreeze/supagame/wiki/Troubleshooting)
