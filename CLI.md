@@ -23,6 +23,10 @@ see [Quickstart](Quickstart). Run commands from your game project, or supply
 
 `init`, `leaderboard create` and `achievement create` guide missing settings in
 an interactive terminal. Fully specified commands run without questions.
+Without prompts, `init` needs an explicit project reference (or an existing matching
+local selection); include `--module` to stage features. An explicit ref/existing
+manifest bypasses the fresh-init wizard unless `--interactive` is requested.
+`add`, `saves configure`, `upgrade` and `config origins add` have no setup wizard.
 Setup and definition commands write local files; run `deploy` to apply them.
 Use `--dry-run` on commands that support it to preview changes.
 
@@ -71,6 +75,8 @@ vanity domains and unverified hosts are not accepted by this command.
 ```sh
 npx supagame init --project-ref YOUR_PROJECT_REF --module leaderboards --no-interactive
 npx supagame leaderboard create arcade --type points --order desc --keep-best --min 0 --no-interactive
+npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run --json
+# Only after explicit approval of this destination and preview:
 npx supagame deploy --project-ref YOUR_PROJECT_REF --allow-remote --json
 ```
 
@@ -114,5 +120,7 @@ the long-running dashboard retain their existing interfaces.
 
 Exit codes: **0** success, **1** failure (or doctor errors/action required), **2**
 doctor requested live checks have incomplete evidence, **130** guided cancellation.
+The advisory HTTP `cannot verify` finding does not itself force exit 2; inspect
+all findings even on exit 0. A successful configuration check is not runtime proof.
 Doctor advisory warnings do not become successes for checks marked cannot verify.
 Parse/help errors preserve Commander behavior; `--help` is always human help text.

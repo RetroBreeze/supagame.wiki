@@ -22,6 +22,8 @@ Paths and wildcards are not accepted.
 
 ```sh
 npx supagame config origins add http://localhost:5173 https://game.example
+npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
+# After approval:
 npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
@@ -53,8 +55,10 @@ database, functions, Auth settings and function secrets. Provider setup, project
 creation, billing and service quotas remain under your control.
 
 Deployment spans multiple services and cannot roll back every step atomically.
-After an interruption, run `deploy --dry-run` and inspect the actual state before
-retrying. Preserve deployment journals and resolve uncertain database outcomes;
+After an interruption, run `npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run`
+and inspect the actual state before
+retrying. Preserve `supabase/.temp/supagame-deploy.json` and origin receipts, and
+resolve uncertain database outcomes;
 do not remove a journal or lock to bypass the checks.
 
 ## Local configuration

@@ -1,6 +1,7 @@
 [Supagame](Home)
 
 - **[Quickstart](Quickstart)**
+- [AI agent skill](Agent-Skill)
 - [Leaderboards](Leaderboards)
 - [Live Leaderboards](Live-Leaderboards)
 - [Achievements](Achievements)

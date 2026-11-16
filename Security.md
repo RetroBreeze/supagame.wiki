@@ -49,3 +49,9 @@ Never expose it publicly or place operator credentials in browser code.
 Hosted deployments preview their target and changes before confirmation. Review
 all pending migrations and maintain backups appropriate to your project. Supabase
 project owners retain control over their database and can alter its protections.
+
+Cloud Saves additionally verifies that the Auth identity exists and is not soft
+deleted, including Storage policy checks. Retained JWTs cannot authorize orphaned
+reservations after deletion. Independent per-player mutation/reservation/abort
+allowances and bounded generation-fenced metadata complement Auth signup limits.
+See [Cloud Saves](Cloud-Saves) for exact limits and offline reconciliation.

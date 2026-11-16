@@ -1,5 +1,9 @@
 # Account cancellation and server recovery review
 
+> Current interfaces and commands: [Cloud Saves](Cloud-Saves), [Upgrades](Upgrades)
+> and [Local development](Local-Development). Old generationless save examples and
+> permanent-replay claims in this record are not valid for module 0.1.5.
+
 > Archived record. See [Quickstart](Quickstart) for current setup and the
 > [archive index](Archive) for historical context.
 

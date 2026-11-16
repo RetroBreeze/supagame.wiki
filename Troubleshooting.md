@@ -8,6 +8,8 @@ npx supagame doctor --remote --project-ref YOUR_PROJECT_REF
 
 Use `--local` for a running local stack, or no target flag to check local files.
 A “cannot verify” finding is incomplete evidence, not a successful check.
+Check actual HTTP behavior separately. Browser verification needs both preflight
+and the application request from the exact origin; native/curl success is insufficient.
 
 | Symptom | Check and remedy |
 | --- | --- |
@@ -22,14 +24,28 @@ A “cannot verify” finding is incomplete evidence, not a successful check.
 | Public read receives 401 | Supply a modern `sb_publishable_...` key; preserve `verify_jwt=false` for this mixed-auth Edge Function. Check the key belongs to this project. |
 | Protected request receives 401 | Also send a current Auth user JWT. Check issuer, audience, expiry and role. Local Docker usually needs the external `SG_AUTH_ISSUER` override described in [Local Development](https://github.com/RetroBreeze/supagame/wiki/Local-Development). |
 | Generic 500 / function cannot load | Check staged DTO/lock/config files and server-side configuration. Use doctor and local typechecks. Investigate logs privately; never post keys, tokens or status JSON. |
-| Missing/disabled leaderboard | The API intentionally returns the same 404. Ensure its generated migration was applied to the selected database. |
+| Missing/disabled leaderboard | Submissions return the same 404 for missing and disabled boards. Without Admin this also applies to reads; Admin preserves disabled-board reads. Ensure the board migration reached the selected database. |
 | `INVALID_SCORE` | Use numeric safe integers within inclusive board bounds. `time` does not automatically convert seconds/milliseconds. |
-| `DUPLICATE_KEY_CONFLICT` | A key was reused with a different score for the same player/board. Retry unchanged attempts; use a new UUID only for a genuinely new attempt. |
-| `RATE_LIMITED` | Ten valid new attempts per player/board in rolling 60 seconds. Equal/worse attempts count. Wait before retrying; same-key replays do not consume more quota. |
+| `DUPLICATE_KEY_CONFLICT` | A score key or retained save operation ID was reused with a different payload. Retry the original intent unchanged; a new UUID requires a genuinely new attempt or explicit reconciliation. |
+| `RATE_LIMITED` | Scores: ten new valid attempts per player/board in rolling 60 seconds. Cloud Saves: independent allowances of 60 completed mutations, reservations and first state-changing aborts per rolling minute. Follow the feature-specific retry rules; cleanup does not reset counters. |
 | Cursor rejected / rows move | Keep `nextCursor` opaque and on its originating board. Do not round timestamp precision. Restart paging after score/visibility changes; no cross-request snapshot is promised. |
 | Lost anonymous profile | Check the original browser/storage. An unlinked anonymous identity generally cannot be recovered after credential loss. The SDK does not merge accounts. |
 | Network failure during submission | The server may have committed. Retry the same board, score, player and `submissionKey`; do not generate a new key to retry an uncertain outcome. |
 
+
+## Cloud Saves after an upgrade
+
+`INVALID_SAVE` from an old raw writer can mean missing `generation`. Durable SDK
+writes supplying `operationId` must also supply their originally observed generation.
+Do not fill old queued operations with today's generation to get them accepted.
+
+For `SAVE_CONFLICT`, preserve the payload/Blob and original options, review current
+cloud state, and explicitly create a new intent with its paired generation/revision.
+Offline `resolve`, `resolveBinary` and `resolveDelete` preserve replaced queues in
+local history; `sync` sends the newly chosen intent afterward. Exact replay covers
+the latest 3,072 completed operations that are also younger than 30 days; a lost
+response is not proof of failure. See [Cloud Saves](Cloud-Saves) and
+[Account recovery](Account-Recovery) for migration and conflict handling.
 
 ## Setup prompts and connection exports
 

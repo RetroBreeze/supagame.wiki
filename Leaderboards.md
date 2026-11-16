@@ -9,6 +9,8 @@ After [initialization](Quickstart), run:
 
 ```sh
 npx supagame leaderboard create arcade
+npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
+# After approval of the previewed hosted changes:
 npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
@@ -39,3 +41,11 @@ for request shapes, errors and rate limits.
 
 Add [Live Leaderboards](Live-Leaderboards) for automatic updates or
 [Achievements](Achievements) for score-based unlocks. Use [Admin](Admin) for moderation.
+
+## Pagination performance
+
+The reader seeks page candidates through the ranking indexes and ranks at most
+`limit + 1` rows. Exact global ranks still count preceding visible rows under RLS,
+including ties; deep pages are not constant-time. Admin generation invalidation
+and deterministic ordering remain unchanged. See the [measurements and indexes](https://github.com/RetroBreeze/supagame/blob/main/docs/guides/leaderboard-performance.md)
+for scaling limits and index storage/write tradeoffs.

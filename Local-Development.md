@@ -41,6 +41,28 @@ Live Leaderboards needs the full stack with Realtime enabled.
 contains the setup and run commands for the sample game. It uses a board named
 `target-rush`; configure its URL and publishable key for this local backend.
 
-Repository contributors should follow [AGENTS.md](https://github.com/RetroBreeze/supagame/blob/main/AGENTS.md)
-and the scripts in [package.json](https://github.com/RetroBreeze/supagame/blob/main/package.json).
-Historical verification results are in the [archive](Archive).
+For **Supagame source contributors**, use Node.js 24.15+ in the 24.x line or 26.x,
+npm 12.2.0 and the committed `package-lock.json`. From the repository root:
+
+```sh
+npm ci
+npm run build
+npm test
+npm run typecheck
+npm run lint
+npm run contracts:check
+npm run test:edge
+npm run test:packages
+node --test tests/e2e/agent-skill.test.ts
+```
+
+The CLI runs on Node; Deno 2.9.6 is installed through npm for Edge checks. Run the
+npm scripts rather than bare Deno commands so the Edge dependency graph remains
+separate from Node workspace resolution. No pnpm lockfile or global Deno install
+is needed. These contributor requirements do not impose npm on native game builds.
+
+For the complete local database/API/SDK/end-to-end suite and Node/Supabase CLI
+matrix, follow [package maintenance](https://github.com/RetroBreeze/supagame/blob/main/RELEASING.md).
+Follow [AGENTS.md](https://github.com/RetroBreeze/supagame/blob/main/AGENTS.md) for
+contributor scope and safety rules. Dated results in the [archive](Archive)
+retain their original commands; they are not current setup instructions.

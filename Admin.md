@@ -7,6 +7,8 @@ operator access. Admin tools are separate from the game API.
 
 ```sh
 npx supagame add admin
+npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
+# After approval of the previewed hosted changes:
 npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 

@@ -1,7 +1,10 @@
 # Documentation archive
 
 Historical implementation and verification records. For current setup, use
-[Quickstart](Quickstart); archived commands and version numbers may be obsolete.
+[Quickstart](Quickstart), [Cloud Saves](Cloud-Saves), [Upgrades](Upgrades) and
+[Local development](Local-Development). Archived commands/version numbers,
+generationless save examples and indefinite-replay claims describe older code.
+They do not supersede the current generation protocol or npm tooling.
 
 - [Implementation reference](Implementation-reference)
 - [Verification](Verification)

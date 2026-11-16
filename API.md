@@ -17,6 +17,11 @@ means a request without a player session. Never send a service-role/secret key.
 | `POST /leaderboards/:id/scores` | Required | `{ outcome, score, bestScore }` |
 | `GET /players/me` | Required | Creates/retrieves the caller's profile |
 | `PATCH /players/me` | Required | Updates the caller's display name |
+| `GET /achievements` | Required | Achievement definitions and current-player unlock state |
+| `GET /saves` | Required | `{slots, generation}`; obtain context even with no slots |
+| `GET /saves/:slot` | Required | `{save, generation}`; missing slots return `SAVE_NOT_FOUND` |
+| `POST /saves/:slot` | Required | JSON/binary lifecycle and recovery actions; see [Cloud Saves](Cloud-Saves) |
+| `POST /saves/cleanup` | Required | `{objects, generation}` for the current player's eligible Storage garbage |
 
 A summary contains `id`, `kind` (`time` or `points`), `sortDirection` (`asc` or
 `desc`), and nullable inclusive `minValue`/`maxValue`. A profile contains only
@@ -83,7 +88,30 @@ curl 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/supagame/v1/leaderboards
 ```
 
 Generate a new UUID for each gameplay attempt; reuse it when retrying that attempt.
-Persist the session and refresh it through Supabase Auth as needed.
+Persist the session and refresh it through Supabase Auth as needed. A failed refresh
+must not silently create a new anonymous identity. Unity, Godot and Unreal use their
+HTTP/JSON facilities; no official Supagame native SDK exists. See the
+[agent integration skill](Agent-Skill) for engine-specific guidance.
+
+## Cloud Saves wire context
+
+Every `save`, `delete`, `prepare`, `commit`, `abort` and `restore` request carries
+an observed generation string. A JSON save body is:
+
+```json
+{"action":"save","generation":"<observed generation>","expectedRevision":0,"operationId":"<UUID>","schemaVersion":1,"metadata":{},"data":{"level":1}}
+```
+
+Persist the payload, generation, revision and operation ID together, scoped to the
+original player. Exact replay is guaranteed for the latest 3,072 completed
+operations that are also less than 30 days old. Stale context requires explicit
+reconciliation with a new operation; never silently refresh an old intent.
+Save errors additionally include `SAVE_CONFLICT` (409, with current state and
+generation), `SAVE_NOT_FOUND` (404), `INVALID_SAVE` (400),
+`SAVE_QUOTA_EXCEEDED` (413) and `STORAGE_UNAVAILABLE` (503).
+Save bodies allow 2 MiB transport overhead; JSON data is at most 1 MiB and may have
+a lower configured quota. Binary bytes use private Storage after preparation.
+See [Cloud Saves](Cloud-Saves) for action shapes, uploads and offline handling.
 
 ## Errors
 

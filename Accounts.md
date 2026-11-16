@@ -119,7 +119,10 @@ For conflict choices, custom merging and backups, see [Account recovery](Account
 ## Identity changes and security
 
 SDK authenticated responses are discarded if the session changes during a request.
-Save revision caches and offline queues are keyed by user identity. Live leaderboard
+Save revision/generation caches and offline queues are keyed by user identity.
+Durable operations retain their original generation alongside UUID, expected
+revision and payload; expired or stale context needs explicit reconciliation,
+not automatic resubmission under the newly signed-in identity. Live leaderboard
 channels detach/rebind on account changes and refresh authentication on token refresh;
 achievement polling hydrates the new user's unlocks without replaying historical toasts.
 Games must also clear their own runtime state and notifications. Same-ID linking should

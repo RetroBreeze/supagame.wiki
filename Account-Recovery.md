@@ -48,7 +48,8 @@ import** completes the save decision, loads Google state, and retains the guest 
 Results contain `{status, strategy, targetPlayerId, completedSlots}`. Replacement uses
 existing caller-authenticated HTTP mutations, optimistic revisions and stable operation
 IDs. Retry the **same transition and strategy** after an interrupted response. Completed
-slots and server receipts prevent duplicate revisions. Multi-slot replacement is a
+slots and retained server receipts prevent duplicate revisions within the Cloud Saves
+replay guarantee: the latest 3,072 completed operations that are also less than 30 days old. Multi-slot replacement is a
 journaled sequence, not an all-slots database transaction; partial progress remains
 recoverable. Do not silently change strategy after writes have started.
 
@@ -105,8 +106,8 @@ It does not delete server revisions.
 **Replaced cloud saves now also have server-side recovery.** Keep Guest and Merge send
 `backupExisting: true` on JSON, binary and delete mutations. The previous valid slot is
 archived in the same database transaction as replacement. Failed writes leave the old
-live save and previous history recoverable. Stable operation IDs prevent duplicate
-archives on retries. Ordinary saves can opt into the same flag; restoration always
+live save and previous history recoverable. Retained operation receipts prevent duplicate
+archives on covered retries; do not assume indefinite replay. Ordinary saves can opt into the same flag; restoration always
 archives the displaced current save. An older server rejects this flag: update its
 migration and Edge function before using replacement; there is no local-only fallback.
 
@@ -128,7 +129,9 @@ Authenticate the target on any device to inspect/restore its backups. No transit
 journal or guest credential is required:
 
 ```ts
+import { createOperationId } from '@retrobreeze/supagame-sdk';
 const owner = await game.players.getAuthStatus();
+if (!owner.userId) throw Error('Restore the existing session first');
 const revisions = await game.saves.listRevisions('slot1');
 // Each item: {save: SaveRecord, archivedAt, expiresAt}; newest first, no JSON payload.
 const selected = revisions[0]; // Present metadata; let the player explicitly choose.
@@ -140,17 +143,20 @@ const oldJson = selected.save.kind === 'json'
 // await game.saves.loadBinaryRevision('slot1', selected.save.revision, {maxBytes: 8 * 1024 * 1024});
 const current = await game.saves.load('slot1');
 // Show what will be replaced and ask for consent before this call.
-const operationId = crypto.randomUUID(); // Persist with the request if retrying after reload.
-await game.saves.restoreRevision('slot1', selected.save.revision, {
-  expectedRevision: current.revision,
-  expectedPlayerId: owner.userId!,
-  operationId,
-});
+const restoreIntent = {
+  slot: 'slot1', revision: selected.save.revision,
+  options: {
+    expectedRevision: current.revision, generation: current.generation,
+    expectedPlayerId: owner.userId, operationId: createOperationId(),
+  },
+};
+await persistIntent(restoreIntent); // Your durable application store, before sending.
+await game.saves.restoreRevision(restoreIntent.slot, restoreIntent.revision, restoreIntent.options);
 ```
 
 Restore uses the retained server payload for JSON or binary; it creates a new monotonically
 increasing revision, with the same CAS/receipt rules as replacement. Retry the identical
-request after a lost response. A deleted slot's tombstone revision comes in
+request, including generation, after a lost response. Exact replay is guaranteed for the latest 3,072 completed operations that are also younger than 30 days. A deleted slot's tombstone revision comes in
 `SaveConflictError.current`; review it and obtain consent before retrying against it.
 Expired/missing revisions return `SAVE_NOT_FOUND`. Restore never changes scores,
 achievements or identities. No API accepts a different owner's ID. See
@@ -168,3 +174,5 @@ Merged payloads are bounded too. Oversized saves/storage quota failures stop pre
 or replacement with the source and existing cloud state preserved. Arbitrarily large
 binary transfer requires a separate resumable server streaming design; it is not silently
 skipped or stuffed into localStorage.
+
+Legacy interrupted journals without generation require explicit re-review: call `inspectAccountSwitch` with the associated `flowId` and `restart: true`, then review and resolve again. Old payloads and previous reviews remain recoverable. Never automatically attach fresh context to an old write.

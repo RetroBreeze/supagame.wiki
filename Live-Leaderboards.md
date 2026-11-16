@@ -4,6 +4,8 @@ Refresh rankings and notify players when their position changes.
 
 ```sh
 npx supagame add live-leaderboards
+npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
+# After approval of the previewed hosted changes:
 npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 

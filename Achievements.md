@@ -11,6 +11,8 @@ npx supagame add achievements
 npx supagame achievement create run-coins-500 \
   --title 'Coin Collector' --description 'Collect 500 coins in one run.' \
   --board coins --threshold 500 --icon coin --category single-run
+npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
+# After approval of the previewed hosted changes:
 npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
@@ -57,7 +59,7 @@ stopRendering();
 queue.dispose(); // unsubscribes, clears timers and queued notifications
 ```
 
-The queue is framework-independent and imports no DOM code. Multiple unlocks use FIFO order. Duplicate IDs are suppressed for the queue lifetime. The limit includes the current card; overflow drops newest notifications, never persisted achievements. Pause preserves the current card; resume gives it the configured duration. Recreate the queue when changing player identity so queued cards and deduplication belong to the new player. Use `current` and `pending` for Canvas or native renderer integration. Runtime TypeScript polling/queue helpers can be reimplemented over the same HTTP contract in Unity/Godot.
+The queue is framework-independent and imports no DOM code. Multiple unlocks use FIFO order. Duplicate IDs are suppressed for the queue lifetime. The limit includes the current card; overflow drops newest notifications, never persisted achievements. Pause preserves the current card; resume gives it the configured duration. SDK-backed queues reset cards and deduplication on identity changes. For a custom source without SDK identity notifications, dispose/recreate its queue when the player changes. Use `current` and `pending` for Canvas or native renderer integration. Runtime TypeScript polling/queue helpers can be reimplemented over the same HTTP contract in Unity/Godot.
 
 ## Optional browser renderer
 
