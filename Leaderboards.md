@@ -1,0 +1,41 @@
+# Leaderboards
+
+Keep each player's best score and show ranked results. Leaderboards include
+anonymous player identities and display names.
+
+## Create a board
+
+After [initialization](Quickstart), run:
+
+```sh
+npx supagame leaderboard create arcade
+npx supagame deploy --project-ref YOUR_PROJECT_REF
+```
+
+Choose points/descending for high scores or time/ascending for fastest times.
+You can set minimum and maximum scores. Each board keeps one personal best per
+player. Equal scores share competition rank (`1, 1, 3`); display order is stable.
+Scores must be safe integers. Time units are up to your game.
+
+## Use it in your game
+
+With an [initialized TypeScript SDK](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md):
+
+```ts
+await game.players.ensureAnonymousSession();
+await game.players.updateMe({ displayName: 'Player One' });
+await game.leaderboards.submit('arcade', 1250);
+const top = await game.leaderboards.getTop('arcade', { limit: 10 });
+const mine = await game.leaderboards.getMine('arcade');
+```
+
+Public leaderboard reads need no player session. Submissions and personal ranks
+require one. Display names are 3–24 printable characters. `getMine` returns `null`
+until the player has a visible score.
+
+Pagination accepts limits of 1–100; pass `nextCursor` unchanged for the next page.
+Use the same submission key when retrying the same attempt. See [HTTP API](API)
+for request shapes, errors and rate limits.
+
+Add [Live Leaderboards](Live-Leaderboards) for automatic updates or
+[Achievements](Achievements) for score-based unlocks. Use [Admin](Admin) for moderation.

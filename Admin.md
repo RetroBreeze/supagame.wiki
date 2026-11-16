@@ -1,59 +1,44 @@
-# Optional Admin (CLI first)
+# Admin
 
-Admin is for trusted Supabase project operators. Its optional local dashboard installs no hosted service or
-public administrative API. Use Node 24 or 26 and Supabase CLI 3.0.0 or 3.1.0 with your existing
-Supabase login (or existing supported CLI environment credentials). Never put
-operator credentials in a game bundle, browser, repository or shared log.
+Inspect players, moderate scores and manage leaderboards using trusted Supabase
+operator access. Admin tools are separate from the game API.
 
-## Installation and upgrade
+## Install
 
 ```sh
-supagame upgrade --dry-run
-supagame upgrade
-supagame add admin --dry-run
-supagame add admin
-supagame deploy --dry-run --project-ref abcdefghijklmnopqrst
+npx supagame add admin
+npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
-Staging is local only. Actual hosted deployment is a separate explicitly
-confirmed `supagame deploy --project-ref ...` operation. Admin requires core and
-leaderboards; installation includes those dependencies. Existing installations
-must upgrade to module templates 0.1.4 before adding Admin. Historical migrations
-are preserved. No reset, moderation or restriction runs during installation.
-
-Forward migrations:
-
-- `20261111000100_admin.sql`: optional schema, event IDs/generations/moderation,
-  restriction and permission tables, audit ledger, transactional operator
-  function, submission checks and generation-aware read functions.
-- `20261111000200_live_admin_reads.sql`: optional Live Leaderboards upgrade;
-  receive authorization follows board RLS so disabled Admin boards remain
-  subscribable. Without Admin, disabled boards remain invisible as before.
+Existing installations should [upgrade](Upgrades) first. Core and Leaderboards
+are included as dependencies. Open the [dashboard](Admin-Dashboard) for a visual
+interface, or use the commands below.
 
 ## Commands
+
 
 Operational CLI commands require `--local` or `--remote --project-ref <exact-ref>`.
 The dashboard uses `--local` or `--remote`, pinning the configured reference at startup.
 Hosted references must agree with the manifest and existing link metadata.
 The following examples target a local test installation; substitute
-`--remote --project-ref abcdefghijklmnopqrst` for a hosted project.
+`--remote --project-ref YOUR_PROJECT_REF` for a hosted project.
 
 ```sh
-supagame admin doctor --local
-supagame admin leaderboard list --local
-supagame admin leaderboard inspect vaccoin --local
-supagame admin leaderboard inspect vaccoin --generation 1 --local
-supagame admin leaderboard reset vaccoin --local --dry-run
-supagame admin leaderboard reset vaccoin --local --reason "Start a new competition"
-supagame admin leaderboard disable vaccoin --local --reason "Pause submissions"
-supagame admin leaderboard enable vaccoin --local --reason "Resume competition"
-supagame admin score inspect SCORE_UUID --local
-supagame admin score hide SCORE_UUID --local --reason "Invalid run"
-supagame admin score restore SCORE_UUID --local --reason "Appeal accepted"
-supagame admin player inspect PLAYER_UUID --local
-supagame admin player restrict PLAYER_UUID --local --reason "Submission abuse"
-supagame admin player reinstate PLAYER_UUID --local --reason "Restriction reviewed"
-supagame admin audit list --local
+npx supagame admin doctor --local
+npx supagame admin leaderboard list --local
+npx supagame admin leaderboard inspect arcade --local
+npx supagame admin leaderboard inspect arcade --generation 1 --local
+npx supagame admin leaderboard reset arcade --local --dry-run
+npx supagame admin leaderboard reset arcade --local --reason "Start a new competition"
+npx supagame admin leaderboard disable arcade --local --reason "Pause submissions"
+npx supagame admin leaderboard enable arcade --local --reason "Resume competition"
+npx supagame admin score inspect SCORE_UUID --local
+npx supagame admin score hide SCORE_UUID --local --reason "Invalid run"
+npx supagame admin score restore SCORE_UUID --local --reason "Appeal accepted"
+npx supagame admin player inspect PLAYER_UUID --local
+npx supagame admin player restrict PLAYER_UUID --local --reason "Submission abuse"
+npx supagame admin player reinstate PLAYER_UUID --local --reason "Restriction reviewed"
+npx supagame admin audit list --local
 ```
 
 All modifying commands support `--dry-run`. These run only read-only database
@@ -68,7 +53,7 @@ The preview prints an operation UUID and target revision. Save both before
 retrying an uncertain operation:
 
 ```sh
-supagame admin leaderboard reset vaccoin --local --yes \
+npx supagame admin leaderboard reset arcade --local --yes \
   --reason "Start a new competition" \
   --operation-id 90000000-0000-4000-8000-000000000001 \
   --expected-revision 0
@@ -105,44 +90,15 @@ cannot prevent someone creating a new anonymous identity.
 Live subscribers receive board-only invalidation hints and refresh through the
 normal API. No audit details, reasons, submission keys or row images are broadcast.
 
-## Trust boundaries and bootstrap
 
-The CLI uses the existing isolated Supabase CLI database transport, not a game
-JWT or browser secret. Private operator functions execute with invoker rights,
-allow only trusted database operator roles, and have all PUBLIC, anon,
-authenticated and service_role execution revoked. Other private helpers have
-fixed empty search paths and similarly restricted grants. Private tables use RLS
-without player policies and have player/service-role grants revoked.
+## Access and audit
 
-`sg_private.admin_permissions` stores the six granular permission names:
-`leaderboards.read`, `leaderboards.manage`, `scores.moderate`, `players.restrict`,
-`admins.manage`, and `audit.read`. The private `admin_has_permission` helper checks
-both the assignment and the authoritative Auth identity, rejecting anonymous
-identities. Deleting an assignment revokes it immediately. Players cannot read or
-write assignments, and cannot call the helper. No editable metadata authorizes
-anything. The database owner can recover/bootstrap assignments using a trusted
-SQL connection; assignments do **not** grant access to the operator CLI functions.
+Commands use your Supabase CLI operator credentials. Player sessions and game
+keys cannot authorize administrative actions. Keep operator credentials out of
+clients, source control and logs.
 
-A future delegated endpoint must derive the user from verified authentication,
-check the required private permission, and invoke a separately authorized narrow
-operation. It must never forward operator credentials. A local dashboard can
-reuse `lib/admin.ts` operation/inspection builders and shared contracts behind a
-local server; prompts and credentials stay outside browser JavaScript.
-
-The append-only operation API records operation ID, database actor, action,
-target, reason, time, outcome and before/after metadata. It offers no audit edit
-or delete operation. Successful transactions are audited atomically; rejected or
-rolled-back requests do not create committed audit rows. The actor is the
-trusted database session role, not a verified personal identity of the human
-holding the Supabase CLI credential. Use project operator access logs for that
-correlation. As with all project-owned SQL, the database owner can bypass or
-repair schema protections; this is not a tamper-proof log against the owner.
-Audit listing returns the latest 100 operations. Do not put secrets in reasons.
-
-## Local dashboard
-
-CLI 0.1.5 adds `supagame admin dashboard --remote` (or `--local`) with `--workdir`
-and `--port`. It is a bundled loopback interface over the existing Admin service,
-with a private launch code, explicit previews and confirmations. No new migration
-or hosted deployment is needed when Admin 0.1.4 is already installed. See
-[Admin Dashboard](https://github.com/RetroBreeze/supagame/wiki/Admin-Dashboard) for setup, SSH access, security and limits.
+Successful changes write an audit record in the same transaction. Records include
+the action, target, reason, database actor and outcome. The actor identifies the
+database role, not the human using it. Audit listing returns the latest 100 actions.
+Project owners retain control over the database; the audit log is not tamper-proof
+against its owner. Do not put secrets in reasons.

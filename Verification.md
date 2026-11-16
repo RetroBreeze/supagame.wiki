@@ -1,5 +1,8 @@
 # v0.1 verification and release gates
 
+> Archived record. See [Quickstart](Quickstart) for current setup and the
+> [archive index](Archive) for historical context.
+
 > Historical verification record. Versions, package names, commands and limitations below
 > describe the dated run, not current installation requirements. For v0.1.0 use the
 > [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
@@ -65,7 +68,7 @@ The older Task 11 record below uses the current example name for commands.
   private publication guards, standalone CLI assets and generated contract DTOs.
 - **Nonblocking dependency finding:** the full audit reports development-only
   `minimatch` 10.2.6, GHSA-g3hv-75wg-m249, through lint tooling. Production audit
-  is clear. See the [dependency review](https://github.com/RetroBreeze/supagame/wiki/Security#first-pr-dependency-review-9-november-2026)
+  is clear. See the [dependency review](https://github.com/RetroBreeze/supagame/wiki/Security-Review#first-pr-dependency-review-9-november-2026)
   for exposure, the upstream fix and why no transitive major override was forced.
 - **Public-release gates remain:** target-repository CI execution, separately
   authorized hosted staging verification, final namespace/metadata decisions, and

@@ -1,4 +1,4 @@
-# API and TypeScript reference
+# HTTP API
 
 The [OpenAPI 3.1 contract](https://github.com/RetroBreeze/supagame/blob/main/packages/contracts/openapi.yaml) is authoritative.
 Base URL: `https://<project-ref>.supabase.co/functions/v1/supagame/v1`, or the
@@ -63,25 +63,27 @@ updates. Unknown/repeated query parameters are rejected.
 
 ## Raw HTTP example
 
-This uses only a publishable key and the current user's access token:
+Read a leaderboard from any engine or HTTP client:
 
-```ts
-const api = `${projectUrl}/functions/v1/supagame/v1`;
-const headers = { apikey: publishableKey };
-const publicPage = await fetch(`${api}/leaderboards/level-1/entries?limit=10`, { headers });
-const session = (await supabase.auth.getSession()).data.session;
-if (!session) throw new Error('Sign in first');
-const result = await fetch(`${api}/leaderboards/level-1/scores`, {
-  method: 'POST',
-  headers: { ...headers, authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' },
-  body: JSON.stringify({ score: 42500, submissionKey: crypto.randomUUID() }),
-});
-if (!result.ok) {
-  // Application errors have { code, message }; gateway failures may use another envelope.
-  throw new Error(`Score request failed (${result.status})`);
-}
-const submitted = await result.json();
+```sh
+curl 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/supagame/v1/leaderboards/arcade/entries?limit=10' \
+  -H 'apikey: YOUR_PUBLISHABLE_KEY'
 ```
+
+To submit a score, first obtain a player session through Supabase Auth. New guests
+can use `POST /auth/v1/signup` with your publishable key and an empty JSON object;
+reuse an existing session when available. Send the returned user access token:
+
+```sh
+curl 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/supagame/v1/leaderboards/arcade/scores' \
+  -H 'apikey: YOUR_PUBLISHABLE_KEY' \
+  -H 'Authorization: Bearer PLAYER_ACCESS_TOKEN' \
+  -H 'Content-Type: application/json' \
+  --data '{"score":1250,"submissionKey":"90000000-0000-4000-8000-000000000001"}'
+```
+
+Generate a new UUID for each gameplay attempt; reuse it when retrying that attempt.
+Persist the session and refresh it through Supabase Auth as needed.
 
 ## Errors
 
@@ -109,54 +111,13 @@ Actual browser requests still enforce the exact configured origin allowlist.
 CORS is not authentication. Responses are `no-store`; SQL details and stack traces
 are not returned by the Edge application.
 
-## SDK surface
 
-`createGameServices({ supabase, baseUrl?, publishableKey?, accounts? })` takes the existing
-caller-owned Supabase client. The optional key is required only when overriding
-the full API base URL; otherwise the client's public Functions transport supplies
-its key and URL. The SDK does not read protected client fields.
+## Optional features
 
-- `players.ensureAnonymousSession(): Promise<{ userId: string }>`
-- `players.getMe(): Promise<PlayerProfile>`
-- `players.updateMe({ displayName }): Promise<PlayerProfile>` — trims 3–24 printable characters
-- `leaderboards.getTop(id, { limit?, cursor? }?): Promise<LeaderboardPage>`
-- `leaderboards.getMine(id): Promise<MyScore | null>`
-- `leaderboards.submit(id, score, submissionKey?): Promise<SubmitScoreResult>`
+[Achievements](Achievements), [Cloud Saves](Cloud-Saves) and [Accounts](Accounts)
+document their additional operations. The OpenAPI contract includes every route.
+For JavaScript and TypeScript, see the [SDK reference](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md).
 
-DTOs come from the contract package. For full declaration checking with the pinned
-Supabase peer, install `typescript@5.9.3` and `@types/node@24.19.2` as development
-dependencies: upstream storage/transport declarations reference Node types even in
-browser projects. This does not require Node runtime polyfills.
-
- The list-boards endpoint is available through
-raw HTTP; there is no SDK list method in v0.1. The SDK retries one network failure
-on submission with the same key and identity; it does not automatically retry HTTP
-errors, profile operations or anonymous sign-in. Failures after submission begins
-carry `GameServicesError.submissionKey` for deliberate retries. For persistence
-across reloads, save an explicit key with the attempt before sending it.
-
-```ts
-import { ApiError, AuthenticationError, GameServicesError } from '@retrobreeze/supagame-sdk';
-try {
-  await game.leaderboards.submit('arcade', 1200, savedSubmissionKey);
-} catch (error) {
-  if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
-    // Wait before retrying; use the same key for this attempt.
-  } else if (error instanceof AuthenticationError) {
-    // Recover authentication with the caller's Supabase client. Do not silently replace identity.
-  } else if (error instanceof GameServicesError) {
-    // Show error.message. Network/format failures may have an uncertain submission outcome.
-  } else {
-    throw error;
-  }
-}
-```
-
-Other typed errors: `NetworkError`, `InvalidParameterError`, `UnexpectedResponseError`.
-See the [SDK README](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md) for browser/runtime details.
-
-With optional Admin installed, restricted players receive HTTP 403 with
-`code: "PLAYER_RESTRICTED"` when submitting scores. Admin's reset changes the
-active generation; discard old cursors after `INVALID_CURSOR` and reload the
-first page. Disabled Admin boards remain readable. See [Admin](https://github.com/RetroBreeze/supagame/wiki/Admin) for
-history, moderation, restrictions and the separate trusted operator boundary.
+With [Admin](Admin) installed, disabled boards remain readable and restricted
+players receive `PLAYER_RESTRICTED` (403) on submissions. A board reset invalidates
+old cursors; fetch the first page again.

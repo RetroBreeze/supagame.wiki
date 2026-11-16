@@ -1,5 +1,8 @@
 # Account cancellation and server recovery review
 
+> Archived record. See [Quickstart](Quickstart) for current setup and the
+> [archive index](Archive) for historical context.
+
 > Historical verification record. Versions, package names, commands and limitations below
 > describe the dated run, not current installation requirements. For v0.1.0 use the
 > [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the

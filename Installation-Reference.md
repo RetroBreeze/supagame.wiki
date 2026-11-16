@@ -1,147 +1,68 @@
-# Installation and hosted configuration reference
+# Configuration
 
-## Guided initialization and automation
+[Quickstart](Quickstart) covers a fresh installation. This page covers existing
+projects, browser origins and deployment behavior.
 
-See [CLI](https://github.com/RetroBreeze/supagame/wiki/CLI) for the complete guided
-setup, definition creation, JSON/exit contracts, `--no-interactive`, `--verbose`
-and optional connection export reference. `init` composes selected modules into
-one local transaction and never deploys. Browser origins and the TypeScript SDK
-are optional; all engines use the same backend API. Exports are derived public
-snapshots and are never read as deployment authority.
+## Project files
 
-## Configuration ownership
+`supagame.config.json` records the project reference, installed modules, board
+definitions and allowed browser origins. Commit it with the generated migrations,
+function assets and Supabase configuration. Keep credentials and environment files
+out of Git. Applied migrations must not be edited; upgrades add new migrations.
 
-`supagame.config.json` format version 1 now accepts optional `origins: string[]`.
-Old manifests are valid and remain byte-for-byte unchanged when no change is
-requested. Origins normalize URL host casing/default ports, deduplicate, and allow
-only exact HTTP(S) origins. Limits: 100 entries, 2,048 characters per input and
-16 KB serialized. HTTP origins support local/LAN development; use HTTPS in production.
+Initialization preserves unrelated project files. Existing identical definitions
+are reused; conflicting files require review. Commands operate on the current
+directory or an explicit `--workdir`, without searching parent directories.
 
-`init --origin <origin>` and `config origins add <origins...>` merge readable local
-origins with the manifest. They preserve unrelated `.env` and `.gitignore` lines,
-prepare an ignored `supabase/functions/.env`, and supply a loopback Auth issuer
-using `api.port` only when no explicit issuer exists. Unsupported/malformed origin
-values fail before any writes. Restart the local Edge runtime after changes.
-The local environment file is never included in a hosted deployment.
+## Browser origins
 
-Fresh initialization creates a minimal local config with anonymous Auth and
-Realtime enabled. Existing TOML is preserved. Explicit local disablement, overrides
-or custom issuers need review; they are not copied to hosted configuration.
-
-## Hosted operations and consent
-
-Use Node.js **24 or 26** (`^24.0.0 || ^26.0.0`) and Supabase CLI **3.0.0 or 3.1.0**
-(`3.0.0 || 3.1.0`). Other CLI versions fail closed. Follow the [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart)
-for pre-publication tarballs, post-publication npm packages and TypeScript prerequisites.
-The repository development dependency remains pinned to 3.0.0.
-
-Deployment uses explicit `--remote=<ref>`, the supported Management API transport
-and the existing saved login. No credential-store internals or dashboard automation
-are used. Hosted functions use `--use-api` bundling without Docker; local development
-and integration tests still need a container runtime. Nonempty or malformed
-`static_files` configuration is rejected because API bundling cannot include it.
-
-The CLI uses three separate boundaries:
-
-1. Existing isolated SQL/function deployment and its migration/function journal.
-2. A new isolated config declaring **only** `auth.enable_anonymous_sign_ins=true`.
-   `config diff` must report complete Auth evidence and only that actionable change.
-   Undeclared `remote_only` differences are preserved. After consent, scoped
-   `config push --yes` sends only the declared changed property. It never receives
-   the developer's TOML, dotenv files, remote overlays or other settings.
-3. `secrets set` with a private temporary file containing **only**
-   `SG_ALLOWED_ORIGINS`. The hosted secret digest is read back before success.
-
-The narrow Auth request is `PATCH /v1/projects/{ref}/config/auth` with
-`external_anonymous_users_enabled: true`; origin installation uses the supported
-secrets endpoint. This behavior was checked against the pinned CLI source and
-[Auth API](https://supabase.com/docs/reference/api/v1-update-auth-service-config),
-[secrets API](https://supabase.com/docs/reference/api/v1-bulk-create-secrets), and
-[CLI implementation](https://github.com/supabase/cli/blob/v3.0.0/apps/cli/src/commands/config/push/SIDE_EFFECTS.md).
-Full consumer configuration pushes are never used.
-
-The preview combines these with all pending SQL and the named `supagame` function.
-Interactive consent is `deploy <ref>`. CI must explicitly pass `--allow-remote`;
-environment variables are not consent. A dry run cannot be combined with that flag.
-Local files, remote metadata/configuration and origin receipts are rechecked after
-consent. Realtime database prerequisites are checked before applying its migration.
-
-Configuration is applied and verified before SQL/function work. There is no
-cross-service transaction or automatic rollback. An interrupted write may have
-succeeded: rerun the dry run to inspect actual state, then authorize remaining work.
-Existing uncertain-database safeguards still prevent blind retries. Neither API
-provides a cross-client compare-and-swap guarantee; avoid concurrent administration
-from another checkout/dashboard during deployment.
-
-## Existing origin secrets
-
-Supabase's secret inventory returns digests, not recoverable plaintext. Supagame
-compares SHA-256 of its serialized origin array. An identical digest can be adopted
-without a write. A receipt in `supabase/.temp/supagame-origins.json` records only
-public origins, their digest and project ref. If both the receipt and remote digest
-match, adding a superset of origins is safe. A removed origin, missing receipt or
-remote drift never authorizes overwriting an unknown value.
-
-To migrate deliberately:
+Native games can skip origins. Browser games must allow each exact scheme, host
+and port they use. `http://localhost:5173` and `http://127.0.0.1:5173` are different.
+Paths and wildcards are not accepted.
 
 ```sh
-supagame config origins add https://existing-game.example http://localhost:5173
-supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
-supagame deploy --project-ref YOUR_PROJECT_REF --replace-origins
+npx supagame config origins add http://localhost:5173 https://game.example
+npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
-Supply **every** address that must remain allowed. `--replace-origins` authorizes
-that replacement choice only; normal deployment authorization is still required.
-Losing the receipt does not break the game or reset anything. An identical digest
-can be adopted again; otherwise repeat the explicit migration. Legacy manifests
-without origins preserve hosted configuration and produce a cannot-verify finding.
+The command merges local origins; deployment applies them to the hosted function.
+Local development also uses an ignored `supabase/functions/.env` file. Restart the
+local Edge runtime after changing it.
 
-## Realtime and diagnostics
+If the hosted origin setting cannot be reconciled with local records, list **all**
+origins that should remain allowed and explicitly preview the replacement:
 
-Live Leaderboards uses database Broadcast and explicit private channels, not a
-Postgres Changes publication. Module migrations own triggers, the restricted
-function and receive/send policies. They are never rewritten or recreated based
-only on a migration-ledger entry. Doctor checks enabled triggers on the correct
-tables/events, fixed search paths, restricted grants, policies, Realtime RLS and
-receive prerequisites. Additional permissive receive policies require review;
-Supagame does not remove unrelated policies.
+```sh
+npx supagame deploy --project-ref YOUR_PROJECT_REF --replace-origins --dry-run
+npx supagame deploy --project-ref YOUR_PROJECT_REF --replace-origins
+```
 
-The global `private_only` setting is not required for the SDK's explicitly private
-channels and is never changed. A readable configuration endpoint is not proof of
-service availability. The adapter does not obtain suspension/service health from the CLI; optionally
-export `SUPABASE_ACCESS_TOKEN` with read access for direct read-only Management API
-checks of [Realtime settings](https://supabase.com/docs/reference/api/v1-get-realtime-config)
-and [service health](https://supabase.com/docs/reference/api/v1-get-services-health).
-Do not put this token in a project file or command argument. Without it, doctor
-reports service health as cannot verify. Suspended/unhealthy service evidence blocks
-Live deployment until an operator resolves it. Neither path changes global settings. The supported Realtime PATCH endpoint can
-change suspension/private-only/quotas, but doing so affects the entire project and
-is reserved for a separate operator decision, especially for administrative or
-billing suspension. These settings are not normal module installation steps.
+`--replace-origins` permits replacement of the origin list, including removal of
+unlisted origins. The usual deployment confirmation still applies.
 
-Doctor never creates users, submits scores, broadcasts or obtains player sessions.
-WebSocket delivery/reconnect and browser CORS require real gameplay or the local
-integration suite. Exit codes: 1 for errors/action required, 2 for requested live
-checks with incomplete evidence (the existing advisory HTTP check is excepted),
-0 when the requested checks have no blocking/incomplete findings. Warnings remain
-advisory. No raw provider error bodies, secret values or credentials are printed.
+## Hosted deployment
 
-## Prerequisites that remain outside automatic setup
+Deployment verifies the project reference, previews all pending migrations and
+function/configuration changes, and requires confirmation. It enables anonymous
+Auth if needed and installs the configured origins. Other Auth settings and
+unrelated functions are preserved. Hosted function deployment uses API bundling;
+Docker is unnecessary and `static_files` assets are unsupported.
 
-- Project creation and appropriate account permissions; guided setup can offer the normal CLI login flow.
-- Game rules, optional browser addresses and gameplay integration; connection display/export can retrieve public project details.
-- Review of existing unreadable origin values, intentional conflicting settings,
-  custom Auth issuers, signup restrictions/CAPTCHA and suspended services.
-- Authorization of every hosted deployment, including upgrades and retries.
+Your Supabase login needs permission to inspect and change the selected project's
+database, functions, Auth settings and function secrets. Provider setup, project
+creation, billing and service quotas remain under your control.
 
-Auth/config reads require the CLI's configuration-read permissions; enabling
-anonymous Auth requires Auth configuration write access. Origin inspection/write
-requires Edge Function secrets read/write respectively. Migration/function deployment
-retains its existing permissions. Missing permissions fail closed with a remedy.
-Score bounds/rate limits remain abuse controls, not complete anti-cheat protection.
+Deployment spans multiple services and cannot roll back every step atomically.
+After an interruption, run `deploy --dry-run` and inspect the actual state before
+retrying. Preserve deployment journals and resolve uncertain database outcomes;
+do not remove a journal or lock to bypass the checks.
 
-## Admin
+## Local configuration
 
-`supagame add admin` stages optional administration with core/leaderboard
-dependencies. Use `supagame admin doctor --local` or an explicitly selected remote
-target to check it. See [commands, security and migration details](https://github.com/RetroBreeze/supagame/wiki/Admin).
+Fresh initialization enables anonymous Auth and Realtime locally. Existing TOML
+settings are preserved; review explicit disablement or custom Auth issuers.
+Keep `[functions.supagame] verify_jwt = false`: the function verifies credentials
+per route so public reads and authenticated writes can share the same API.
+
+See [Local development](Local-Development), [Upgrades](Upgrades) and
+[Troubleshooting](Troubleshooting).

@@ -1,5 +1,8 @@
 # Implementation reference
 
+> Archived record. See [Quickstart](Quickstart) for current setup and the
+> [archive index](Archive) for historical context.
+
 Detailed notes migrated from the repository README. Status and roadmap statements
 record earlier implementation milestones; consult the module guides on [Home](https://github.com/RetroBreeze/supagame/wiki/Home) for subsequent additions.
 
@@ -21,7 +24,7 @@ Publication remains separately authorized; these documentation commands do not d
 Start with the [quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart). Public guides:
 [API/SDK](https://github.com/RetroBreeze/supagame/wiki/API) · [security and limitations](https://github.com/RetroBreeze/supagame/wiki/Security) ·
 [troubleshooting](https://github.com/RetroBreeze/supagame/wiki/Troubleshooting) · [doctor/upgrades](https://github.com/RetroBreeze/supagame/wiki/Upgrades) ·
-[consumer example](https://github.com/RetroBreeze/supagame/blob/main/examples/browser-demo/README.md) · [verification record](https://github.com/RetroBreeze/supagame/wiki/Verification).
+[consumer example](https://github.com/RetroBreeze/supagame/blob/a059459c58007c5fcd0bd248f633d8e74228ecef/examples/browser-demo/README.md) · [verification record](https://github.com/RetroBreeze/supagame/wiki/Verification).
 
 The packages are currently private: install local tarballs, not unpublished npm
 names. The example is a small score-entry UI, not a game; no other game project is

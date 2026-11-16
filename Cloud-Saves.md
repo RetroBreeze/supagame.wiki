@@ -4,20 +4,15 @@ Cloud Saves stores player-owned JSON and binary progress in the developer's Supa
 
 ## Quickstart
 
-Use Node 24 or 26 (`^24.0.0 || ^26.0.0`) and the CLI/SDK/contracts npm packages
-version 0.1.0 from the [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart).
-These bundle module inventory 0.1.4; installed module versions are independent of npm versions.
+After [initialization](Quickstart):
 
 ```sh
-supagame upgrade --dry-run   # existing installations: inspect known forward-only upgrades
-supagame upgrade
-supagame add cloud-saves
-supagame doctor
-supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
-supagame deploy --project-ref YOUR_PROJECT_REF
+npx supagame add cloud-saves
+npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
-The final command displays the exact destination and pending migrations and asks for confirmation. Installation, upgrade, and quota configuration only stage local files. Nothing creates a bucket or changes hosted policies until the reviewed migrations are deployed. The shared API runtime currently travels with the leaderboards module; Cloud Saves installs that dependency and Core automatically. You need not create a leaderboard.
+Core and Leaderboards are installed as dependencies; you do not need to create a
+leaderboard. With an existing Supabase client:
 
 ```ts
 import { createGameServices, SaveConflictError } from '@retrobreeze/supagame-sdk';
@@ -123,27 +118,27 @@ The identity callback must return the selected locally restored identity; never 
 
 Queues retain operation IDs and revisions across reloads. Transactions prevent tabs from losing each other's queued writes. Network, authorization, permission and server errors remain distinct and leave pending data intact. Conflicts store both the current cloud record and the pending local queue. `local.resolve(slot, chosenJson, currentRevision)` explicitly replaces the queue and archives the old queue in history. Binary conflicts can retain the Blob locally and be explicitly retried through `saveBinary` against a chosen revision or copied to a different slot. Nothing silently merges game state.
 
-IndexedDB can be cleared by the user, browser eviction or private-mode restrictions. A failed local transaction is an error, not a successful save. Await staging before navigating away. Large offline files consume the origin's browser quota. Application-level side effects should use durable operation journals, as Vaccoin does for completed runs and purchases.
+IndexedDB can be cleared by the user, browser eviction or private-mode restrictions. A failed local transaction is an error, not a successful save. Await staging before navigating away. Large offline files consume the origin's browser quota. Application-level side effects should use durable operation journals.
 
 ## Quotas and operations
 
 Defaults: 10 active slots, 1 MiB JSON per slot, 50 MiB binary per slot, 100 MiB total/player and 20 pending binary reservations. Total accounting includes retired binary objects until cleanup. JSON bytes use PostgreSQL's UTF-8 JSON representation, which can differ from minified wire size. Tombstones and operation receipts are retained for permanent retry safety and require long-term capacity planning; there is currently no automatic receipt pruning or account-abuse defense.
 
 ```sh
-supagame saves configure --max-slots 20 --max-json-bytes 524288 \
+npx supagame saves configure --max-slots 20 --max-json-bytes 524288 \
   --max-binary-bytes 104857600 --max-total-bytes 524288000 --dry-run
-supagame saves configure --max-slots 20 --max-json-bytes 524288 \
+npx supagame saves configure --max-slots 20 --max-json-bytes 524288 \
   --max-binary-bytes 104857600 --max-total-bytes 524288000
 ```
 
 This stages an additive quota/bucket migration. It never rewrites deployed migrations or deletes saves that exceed newly reduced limits. Limits may reject future writes until data is removed or quotas increased. JSON is bounded to 1 MiB; larger state belongs in binary saves. Global Supabase Storage limits can impose a lower maximum than the per-bucket setting. Doctor explicitly cannot verify those from SQL.
 
 ```sh
-supagame doctor --local
-supagame doctor --remote --project-ref YOUR_PROJECT_REF
-supagame saves cleanup --local --dry-run
-supagame saves cleanup --local
-supagame saves cleanup --remote --project-ref YOUR_PROJECT_REF --dry-run
+npx supagame doctor --local
+npx supagame doctor --remote --project-ref YOUR_PROJECT_REF
+npx supagame saves cleanup --local --dry-run
+npx supagame saves cleanup --local
+npx supagame saves cleanup --remote --project-ref YOUR_PROJECT_REF --dry-run
 ```
 
 Doctor checks migration history, RLS, grants, function security, private bucket configuration, restrictive Storage guards and deleted-user object records. It distinguishes local configuration, verified database catalog state and unverifiable hosted/runtime settings. It does not prove application correctness or silently repair drift.
@@ -152,9 +147,9 @@ Operator cleanup handles deleted Auth users and abandoned uploads without requir
 
 ## Authentication and security
 
-Anonymous Auth users are authenticated owners. All slot operations derive identity from verified JWTs and `auth.uid()`. No payload accepts an owner ID. Players have owner-only SELECT under RLS and no direct slot/configuration/receipt writes. Definer functions have an empty search path and narrow grants. Storage insert/read/delete policies are owner scoped; restrictive guards protect the Supagame bucket even alongside unrelated permissive host policies. Unrelated buckets and Supabase configuration remain intact.
+Saves belong to the authenticated player. Other players cannot read or modify them.
 
-An anonymous account is tied to its persisted session. Clearing that session or changing browser/device can make saves unrecoverable. Link an email/provider identity to the existing Supabase user when the game later offers account recovery; do not create a different user and assume saves transfer. See https://supabase.com/docs/guides/auth/auth-anonymous and https://supabase.com/docs/guides/auth/auth-identity-linking. Vaccoin now provides optional Google linking and account recovery; see [accounts](https://github.com/RetroBreeze/supagame/wiki/Accounts).
+An anonymous account is tied to its persisted session. Clearing that session or changing browser/device can make saves unrecoverable. Link an email/provider identity to the existing Supabase user when the game later offers account recovery; do not create a different user and assume saves transfer. See https://supabase.com/docs/guides/auth/auth-anonymous and https://supabase.com/docs/guides/auth/auth-identity-linking. See [Accounts](Accounts) for linking and recovery.
 
 Public errors include `SAVE_NOT_FOUND`, `UNAUTHORIZED`, `SAVE_CONFLICT` (with current state), `SAVE_QUOTA_EXCEEDED`, `INVALID_SAVE`, `DUPLICATE_KEY_CONFLICT`, `FORBIDDEN`, and `STORAGE_UNAVAILABLE`. SDK transport failures use `NetworkError` / `NETWORK_UNAVAILABLE`; invalid local inputs use `InvalidParameterError`. Tokens and SQL details are never copied into public errors.
 
@@ -162,7 +157,7 @@ Storage policies protect access, not truth. Modified clients can fabricate plaus
 
 Successful mutations are limited to 60 per player per minute. Idempotent retries do not consume another mutation; excess new writes return `RATE_LIMITED`. Batch game events into checkpoints rather than saving every frame.
 
-## Server revision recovery (module 0.1.3, packages 0.1.4)
+## Server revision recovery
 
 Account replacements require durable backups. `save`, `delete` and binary `prepare`
 accept optional `backupExisting: true`; binary `commit` uses the persisted reservation.
@@ -182,7 +177,7 @@ locks the player, checks revision/quota and records a stable receipt. Retried re
 return that receipt even if the original backup has since expired. No owner override,
 direct archive-table access, additional bucket or privileged game credential is used.
 SDK equivalents are `listRevisions`, `loadRevision`, `loadBinaryRevision`, and
-`restoreRevision`; see the [copyable recovery example](https://github.com/RetroBreeze/supagame/wiki/Accounts#backups-and-recovery).
+`restoreRevision`; see the [copyable recovery example](https://github.com/RetroBreeze/supagame/wiki/Account-Recovery#backups-and-recovery).
 
 Retention: five prior backed-up revisions per slot, each expiring after 30 days. The
 sixth archive prunes the oldest. Expiry is enforced at access, with lazy physical pruning.
@@ -194,19 +189,5 @@ creates a new revision without copying binary bytes. Current live data never exp
 `cleanup` protects retained and restored objects; operator cleanup can reclaim expired
 binary objects for inactive users. This is a bounded recovery window, not permanent history.
 
-For an existing installation, the updated CLI retains the exact 0.1.2 asset inventory and
-stages an additive upgrade:
-
-```sh
-supagame upgrade --dry-run
-supagame upgrade
-supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
-# Review migration 20261110000306_save_revisions.sql and the Edge function update.
-# Only after separately authorizing a hosted deployment:
-supagame deploy --project-ref YOUR_PROJECT_REF
-supagame doctor --remote --project-ref YOUR_PROJECT_REF
-```
-
-Both the migration and updated Edge validator must be deployed before the new SDK's
-account replacements work. Retention does not require another hosted service or Auth
-configuration change. No hosted deployment was performed as part of this implementation.
+For an existing installation, [upgrade](Upgrades) and deploy both the migrations
+and function update before using revision recovery.

@@ -4,21 +4,14 @@ Achievements is an optional game-agnostic module. Definitions belong to your ins
 
 ## Install and configure
 
-Install the 0.1.0 npm packages using the [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart).
-Their bundled module inventory is 0.1.4, independent of npm versions. For an existing
-installation, preview and stage any known module upgrade before adding Achievements:
+After [initialization](Quickstart), add the module and define an achievement:
 
 ```sh
-supagame upgrade --dry-run
-supagame upgrade
-supagame add achievements --dry-run
-supagame add achievements
-supagame achievement create run-coins-500 \
+npx supagame add achievements
+npx supagame achievement create run-coins-500 \
   --title 'Coin Collector' --description 'Collect 500 coins in one run.' \
   --board coins --threshold 500 --icon coin --category single-run
-supagame doctor
-supagame deploy --dry-run --project-ref YOUR_PROJECT_REF
-supagame deploy --project-ref YOUR_PROJECT_REF
+npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
 Replace `coins` with your existing descending board ID. The deployment command previews the exact target and pending migrations and requires explicit hosted authorization. Installation/configuration only stage local files. Repeated commands preserve existing identical files. A conflicting ID or modified migration fails closed. Commit the manifest and generated migrations; do not edit applied migrations.
@@ -80,14 +73,13 @@ const notifications = mountAchievementNotifications(game.achievements, {
 
 The helper creates an accessible status region with heading, title, description and a dismissal button. It uses text nodes rather than HTML injection. Supply your own CSS, e.g. `.my-achievement { position:fixed; top:1rem; right:1rem; padding:1rem; background:#123; color:white; }`. No styles or DOM imports are imposed on the core package. The helper uses a star unless `iconText` maps your identifier to display text; use the headless queue for image assets or custom markup.
 
-## Security, transactions and historical migration
+## Rules and limits
 
-Clients have no achievement INSERT/UPDATE/DELETE grants. RLS permits authenticated definition reads and only the current player's unlock rows. The read RPC verifies Auth identity and fixes its security-definer search path. Trusted configuration migrations alone register definitions. A trigger on accepted submission events awards every qualifying definition inside the existing submission transaction. The `(user_id, achievement_id)` primary key and conflict-safe inserts prevent duplicate unlocks. Rejected scores and conflicting idempotency requests cannot award anything; accepted non-improvements are evaluated too. The existing submission function, rate limits and response shape are unchanged.
+Unlocks are awarded by the backend when an accepted score meets a threshold.
+They are permanent and cannot be claimed directly by a client. Existing personal
+bests can create historical unlocks when a definition is registered; these do not
+emit new-unlock notifications.
 
-Registration locks the board against concurrent submissions and backfills from accepted existing personal bests. Backfills persist `historical=true` and the retained best's timestamp. That timestamp is the best record's time, not necessarily the first historical threshold crossing; full historical runs are not retained. Historical awards never emit new-unlock notifications. Deleting an Auth user deletes their unlocks; configuration deletion is restricted while unlocks reference it. Each installation is isolated in its own Supabase project.
-
-These guarantees establish consistency with accepted leaderboard results, not proof of honest gameplay. Existing range checks/rate limits do not prevent plausible fabricated client scores.
-
-## Limits and extension points
-
-Only descending `score_threshold` conditions are supported today. Ascending times, cumulative totals, manual/client claims, seasons and achievement conditions based on Cloud Saves are not implemented. Additional trusted evaluators can write the same permanent unlock table, with additive condition-schema migrations; retrieval and renderers need no condition-specific rewrite. Catalog retrieval is one indexed join and returns the complete catalog; exceptionally large catalogs would need pagination. Polling is intentionally portable and best effort, not a durable notification inbox. No hosted installation is verified by local tests.
+Only single-score thresholds on descending boards are supported. Scores are not
+summed across runs. Ascending time thresholds and manual unlocks are unsupported.
+Range checks and rate limits do not prove honest gameplay.
