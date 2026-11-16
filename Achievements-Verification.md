@@ -8,7 +8,7 @@
 > [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
 > [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
 
-No packages were published, repositories pushed, or hosted Supabase state changed.
+No repositories were pushed or hosted Supabase state changed.
 All database/API integration tests used synthetic identities in local fixtures.
 
 | Command/check | Final result |

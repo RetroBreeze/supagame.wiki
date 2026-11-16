@@ -6,53 +6,20 @@
 Detailed notes migrated from the repository README. Status and roadmap statements
 record earlier implementation milestones; consult the module guides on [Home](https://github.com/RetroBreeze/supagame/wiki/Home) for subsequent additions.
 
-An MIT-licensed toolkit for installing modular gaming services into your own
-Supabase project. The planned v0.1 provides anonymous player identities and
-leaderboards through a versioned HTTP API, a provisioning CLI, and a thin
-TypeScript SDK. There is no central service operated by this project.
-
-**Current release preparation:** CLI help, the HTTP contract, shared DTOs,
-workspace tooling, database schema, profile operations, atomic score submission,
-ranked reads, the versioned Edge HTTP API, local CLI setup/staging, leaderboard
-creation, explicitly confirmed deployment, diagnostics and forward-only upgrade staging
-are implemented, along with the [TypeScript SDK](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md).
-The v0.1 consumer example, tarball verification, isolated E2E suite and CI workflow
-are implemented. The [compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md)
-distinguishes local matrix evidence from operator-reported hosted verification.
-Publication remains separately authorized; these documentation commands do not deploy anything.
-
-Start with the [quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart). Public guides:
-[API/SDK](https://github.com/RetroBreeze/supagame/wiki/API) · [security and limitations](https://github.com/RetroBreeze/supagame/wiki/Security) ·
-[troubleshooting](https://github.com/RetroBreeze/supagame/wiki/Troubleshooting) · [doctor/upgrades](https://github.com/RetroBreeze/supagame/wiki/Upgrades) ·
-[consumer example](https://github.com/RetroBreeze/supagame/blob/a059459c58007c5fcd0bd248f633d8e74228ecef/examples/browser-demo/README.md) · [verification record](https://github.com/RetroBreeze/supagame/wiki/Verification).
-
-The packages are currently private: install local tarballs, not unpublished npm
-names. The example is a small score-entry UI, not a game; no other game project is
-modified by these instructions. Chromium/local Supabase are tested; provider OAuth
-and each developer's hosted environment require their own verification. No native platform or mobile toolchain is required.
-The npm packages are `@retrobreeze/supagame-cli`, `@retrobreeze/supagame-sdk` and
-`@retrobreeze/supagame-contracts`, version 0.1.0; the executable is `supagame`. All packages
-are private until publication is separately approved.
+Supagame provides game features in your own Supabase project through a versioned
+HTTP API, a provisioning CLI and a TypeScript SDK.
 
 ## Install in your game
 
-See the [quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) for local tarball installation and CLI login.
-After creating a Supabase project:
-
 ```sh
-supagame init --project-ref YOUR_PROJECT_REF --origin http://localhost:5173
-supagame add leaderboards
-supagame add live-leaderboards
-supagame leaderboard create arcade --type points --order desc --keep-best --min 0 --max 1000000
-supagame deploy --project-ref YOUR_PROJECT_REF
-supagame doctor --remote --project-ref YOUR_PROJECT_REF
+npm install -D @retrobreeze/supagame-cli supabase@3.1.0
+npx supagame init
+npx supagame leaderboard create arcade
+npx supagame deploy --project-ref YOUR_PROJECT_REF
 ```
 
-Deployment previews and asks before hosted changes. It handles anonymous Auth,
-origins, SQL, permissions and the Edge Function, preserving unrelated settings.
-Use `supagame config origins add <origin>` to add another browser address. Existing
-unreadable origin secrets have an explicit migration path; see the
-[installation reference](https://github.com/RetroBreeze/supagame/wiki/Installation-Reference).
+Follow [Quickstart](Quickstart) for the guided setup and game connection steps.
+The remaining sections describe implementation details and historical test results.
 
 ## Local development
 
@@ -405,7 +372,7 @@ Repeated successful commands preserve file bytes, modes and modification times;
 existing manifests are not rewritten solely to normalize formatting.
 
 Writes use exclusive temporary files, a project-local `.supagame-stage` lock,
-atomic file publication and a manifest written last. Caught write failures restore
+atomic file writes and a manifest written last. Caught write failures restore
 original files (including their original inode metadata) and remove new files and
 empty directories. Concurrent user edits are preserved instead of overwritten
 by rollback. Paths reject traversal, symlinks, hard-linked destinations and special
@@ -636,7 +603,7 @@ Upgrade stages missing **new** migration files and replaces an asset only when i
 bytes match the known installed release. Identical partially staged future files can
 be reused. User modifications and conflicting filenames fail before changes. It uses
 the existing path validation, staging lock, optimistic concurrency checks, rollback
-and manifest-last publication. Existing migration files are never replaced, even if
+and manifest-last writes. Existing migration files are never replaced, even if
 not yet applied. Configuration and unrelated files remain unchanged. Review and
 commit staged changes, then use the separate explicitly confirmed deployment workflow
 when ready. No reset, deletion, downgrade, automatic remediation or deployment runs
@@ -840,7 +807,7 @@ tarballs/declarations/browser bundling without requiring Docker.
 
 [GitHub Actions](https://github.com/RetroBreeze/supagame/blob/main/.github/workflows/ci.yml) runs unit/package and local-integration
 jobs with pinned tool/action versions. It has no publish/deploy job or hosted
-secrets. See [verification and release gates](https://github.com/RetroBreeze/supagame/wiki/Verification) for measured
+secrets. See [verification record](https://github.com/RetroBreeze/supagame/wiki/Verification) for measured
 results and explicit limits of local evidence.
 
 ## Live Leaderboards and roadmap

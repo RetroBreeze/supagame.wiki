@@ -8,8 +8,7 @@
 > [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
 > [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
 
-All operations used local synthetic fixtures. No hosted SQL, deploy, push or
-publication was performed. Vaccoin was inspected read-only and was not modified.
+All operations used local synthetic fixtures. No hosted SQL, deployment or push was performed. Vaccoin was inspected read-only and was not modified.
 
 ## Results
 

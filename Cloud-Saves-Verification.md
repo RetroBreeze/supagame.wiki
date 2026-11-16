@@ -8,7 +8,7 @@
 > [Quickstart](https://github.com/RetroBreeze/supagame/wiki/Quickstart) and the
 > [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
 
-All final commands used **Node v24.22.2**, not the machine's default Node 26. Supabase CLI was 3.0.0. Database, Auth, Storage and Edge integration ran against synthetic local Docker stacks. No hosted Supabase mutation, package publication or Git push was performed.
+All final commands used **Node v24.22.2**, not the machine's default Node 26. Supabase CLI was 3.0.0. Database, Auth, Storage and Edge integration ran against synthetic local Docker stacks. No hosted Supabase mutation or Git push was performed.
 
 | Command | Result |
 | --- | --- |

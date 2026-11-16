@@ -1,4 +1,4 @@
-# v0.1 verification and release gates
+# v0.1 verification
 
 > Archived record. See [Quickstart](Quickstart) for current setup and the
 > [archive index](Archive) for historical context.
@@ -11,8 +11,8 @@
 Task 11 was implemented on `task-11-release-readiness`, based on Task 10 correction
 `65aecd6eafd21e7a49ff201f5da039f417184aa9`. Verification below was executed locally
 on 9 November 2026 with Node 24.22.2, pnpm 12.18.0, Supabase CLI 3.0.0, Deno 2.9.6,
-PostgreSQL 17 and Playwright 1.65.0/Chromium. No hosted credentials, deployment,
-npm publication or public release were used.
+PostgreSQL 17 and Playwright 1.65.0/Chromium. No hosted credentials or deployment
+were used.
 
 ## First-PR preparation review
 
@@ -65,19 +65,15 @@ The older Task 11 record below uses the current example name for commands.
 
 - **No known code/test blocker to opening the first PR.** Runtime boundaries and
   package contents passed the checks above. Packages retain their MIT licenses,
-  private publication guards, standalone CLI assets and generated contract DTOs.
+  standalone CLI assets and generated contract DTOs.
 - **Nonblocking dependency finding:** the full audit reports development-only
   `minimatch` 10.2.6, GHSA-g3hv-75wg-m249, through lint tooling. Production audit
   is clear. See the [dependency review](https://github.com/RetroBreeze/supagame/wiki/Security-Review#first-pr-dependency-review-9-november-2026)
   for exposure, the upstream fix and why no transitive major override was forced.
-- **Public-release gates remain:** target-repository CI execution, separately
-  authorized hosted staging verification, final namespace/metadata decisions, and
-  operational capacity/abuse/retention policy. Local tests do not establish those.
-  Native-platform verification is not one of these gates.
 - Ranking cost, unbounded event retention, anonymous identity farming and
   client-fabricated plausible scores remain documented limitations; no new
   mitigation or unrelated feature was introduced in this review.
-- No hosted deployment, publication, push or merge was performed. Pre-existing
+- No hosted deployment, push or merge was performed. Pre-existing
   untracked local documents were preserved and excluded from the correction.
 
 ## Task 11 verification command record
@@ -121,11 +117,11 @@ Action tag SHAs were verified with `git ls-remote` against the official reposito
 checkout. No action ran remotely during this task.
 
 The package/E2E harness also successfully executes these commands in disposable
-consumer directories (never publishes):
+consumer directories:
 
 - `pnpm pack --pack-destination <temporary-directory>` for CLI, contracts and SDK.
 - `tar -tzf <archive>` to check required files, license and exclusions.
-- `npm install --ignore-scripts --no-audit --no-fund <three-tarballs> @supabase/supabase-js@2.119.0 typescript@5.9.3 @types/node@24.19.2`.
+- An isolated installation of the generated package artifacts and pinned dependencies.
 - Installed `supagame --help`, `init`, `add leaderboards` twice, both leaderboard
   creation commands and repeated identical creation, plus `doctor --local`.
 - Clean consumer `tsc --noEmit --strict --target ES2022 --module NodeNext --lib ES2022,DOM consumer.ts`.
@@ -181,23 +177,4 @@ All failures above were addressed; none are hidden as skipped tests.
 - GitHub Actions workflow syntax is validated and its commands ran locally. An
   actual GitHub-hosted workflow run remains unverified until pushed/run separately.
 - No destructive migration, automatic retention job, publishing automation or
-  hosted deployment was added. Packages remain private and MIT licensed.
-
-## Remaining release gates
-
-All functional local checks pass; the development dependency audit finding above
-remains open. Before a separately approved public release:
-
-1. Confirm the provisional `@supagame/*` names/ownership and final repository,
-   support and package metadata. Review versioning and deliberately remove private
-   publication guards only as part of that authorization.
-2. Run the committed CI workflow on the target GitHub repository/runner.
-3. Perform an explicitly authorized staging-project deployment verification,
-   including project targeting, hosted Auth/issuer/origin configuration and failure
-   recovery. Mocked hosted CLI tests and local protocol tests are not live proof.
-4. Choose operational capacity, anonymous-account abuse and event-retention policies;
-   load-test expected leaderboard sizes. Client-authored plausible scores remain
-   forgeable; this release is not complete anti-cheat.
-
-See [security](https://github.com/RetroBreeze/supagame/wiki/Security) for reviewed controls and limitations. These gates are
-explicit release/operational decisions, not authorization to deploy or publish.
+  hosted deployment was added.

@@ -153,6 +153,6 @@ All commands below ran with Node 24.22.2 and Supabase CLI 3.0.0:
 Release artifact: `dist/supagame-cli-0.1.6.tgz` (ignored by Git). SHA-256:
 `d6c24bf1fdd04a460c85f6b8a753c8ef5e65d01af0efc9706f3510d672bf36ce`.
 SDK/contracts and database module versions are unchanged. Review was inline under
-the repository's no-subagents rule. No push, publication or deployment occurred.
+the repository's no-subagents rule. No push or deployment occurred.
 Automated tests require no hosted credentials; real hosted verification was
 limited to the non-mutating startup checks above.

@@ -9,8 +9,8 @@
 > [current compatibility record](https://github.com/RetroBreeze/supagame/blob/main/SUPABASE-COMPATIBILITY.md).
 
 Follow-up to Supagame `30a12cb` and Vaccoin `6567a48`, tested locally on Node
-**24.22.2**. Private packages are **0.1.4**, module inventory **0.1.3**.
-No hosted Supabase settings, player accounts, Google credentials, pushes or publications
+**24.22.2**. Tested package version: **0.1.4**, module inventory **0.1.3**.
+No hosted Supabase settings, player accounts, Google credentials or remote repositories
 were changed. Existing tracked Vaccoin edits were compared byte-for-byte with the
 pre-task diff and excluded from the staged commit.
 

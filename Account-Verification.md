@@ -46,6 +46,6 @@ sessions and real save HTTP/RLS/storage operations, with a seeded verified callb
 receipt. **No real Google OAuth round trip was performed.** Follow [accounts.md](https://github.com/RetroBreeze/supagame/wiki/Accounts)
 to configure Google and test disposable accounts before relying on hosted recovery.
 
-Private package versions: `@supagame/contracts`, `@supagame/sdk-ts`, `@supagame/cli` **0.1.3**.
+Tested package versions: `@supagame/contracts`, `@supagame/sdk-ts`, `@supagame/cli` **0.1.3**.
 Fresh tarballs are in `artifacts/` (gitignored). Vaccoin's lockfile records their integrity;
-installed auth/transition/save/CLI code was compared with build output. No package was published.
+installed auth/transition/save/CLI code was compared with build output.

@@ -50,7 +50,7 @@ build pass (the build retains its existing large-bundle advisory).
 
 Actual read-only dry run:
 
-- Destination: `vaccoin`, `ttwppnsnxcighfcesxhf`.
+- Destination: `vaccoin`, `YOUR_PROJECT_REF`.
 - Manifest/deployed schema: Core 0.1.0 and Leaderboards 0.1.0.
 - No pending migrations for those modules; anonymous Auth verified enabled.
 - Existing manifest does not declare browser origins, so doctor reports them
@@ -78,19 +78,18 @@ settings, functions or database objects were created or changed.
 
 ## Commands for the existing consumer
 
-With Node 24 and the rebuilt archive in `~/Projects/supagame/artifacts`:
+With Node.js 24 or 26, run from your game project:
 
 ```sh
-cd ~/Projects/vaccoin
-npm install --save-dev --save-exact supabase@3.0.0 ../supagame/artifacts/supagame-cli-0.1.0.tgz
-npx --no-install supagame init --project-ref ttwppnsnxcighfcesxhf --origin http://localhost:5173 --origin http://10.0.0.15:5173
-npx --no-install supagame add live-leaderboards
-npx --no-install supagame deploy --project-ref ttwppnsnxcighfcesxhf --dry-run
-npx --no-install supagame deploy --project-ref ttwppnsnxcighfcesxhf
-npx --no-install supagame doctor --remote --project-ref ttwppnsnxcighfcesxhf
+npm install -D @retrobreeze/supagame-cli supabase@3.1.0
+npx supagame init --project-ref YOUR_PROJECT_REF --origin http://localhost:5173 --origin http://10.0.0.15:5173
+npx supagame add live-leaderboards
+npx supagame deploy --project-ref YOUR_PROJECT_REF --dry-run
+npx supagame deploy --project-ref YOUR_PROJECT_REF
+npx supagame doctor --remote --project-ref YOUR_PROJECT_REF
 ```
 
 The mutating deployment command still requires typing
-`deploy ttwppnsnxcighfcesxhf`. The preview must be reviewed again at execution time;
+`deploy YOUR_PROJECT_REF`. The preview must be reviewed again at execution time;
 this read-only validation is not hosted mutation authorization. If the hosted
 origin value changes later, the explicit replacement safeguard applies.
