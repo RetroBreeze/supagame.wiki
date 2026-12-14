@@ -1,9 +1,10 @@
 # Leaderboards
 
-Keep each player's best score and show ranked results. Leaderboards include
-anonymous player identities and display names.
+Leaderboards include anonymous player identities and display names. A single
+board keeps each player's best integer score. [Multi Boards](Multi-Boards)
+store complete records with configurable fields, retention, sorting, and filters.
 
-## Create a board
+## Create a single board
 
 After [initialization](Quickstart), run:
 
@@ -19,7 +20,7 @@ You can set minimum and maximum scores. Each board keeps one personal best per
 player. Equal scores share competition rank (`1, 1, 3`); display order is stable.
 Scores must be safe integers. Time units are up to your game.
 
-## Use it in your game
+## Use a single board in your game
 
 With an [initialized TypeScript SDK](https://github.com/RetroBreeze/supagame/blob/main/packages/sdk-ts/README.md):
 
@@ -42,7 +43,7 @@ for request shapes, errors and rate limits.
 Add [Live Leaderboards](Live-Leaderboards) for automatic updates or
 [Achievements](Achievements) for score-based unlocks. Use [Admin](Admin) for moderation.
 
-## Pagination performance
+## Single-board pagination performance
 
 The reader seeks page candidates through the ranking indexes and ranks at most
 `limit + 1` rows. Exact global ranks still count preceding visible rows under RLS,

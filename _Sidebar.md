@@ -3,6 +3,7 @@
 - **[Quickstart](Quickstart)**
 - [AI agent skill](Agent-Skill)
 - [Leaderboards](Leaderboards)
+- [Multi Boards](Multi-Boards)
 - [Live Leaderboards](Live-Leaderboards)
 - [Achievements](Achievements)
 - [Cloud Saves](Cloud-Saves)

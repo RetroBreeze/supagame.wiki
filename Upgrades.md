@@ -15,13 +15,20 @@ npx supagame doctor --remote --project-ref YOUR_PROJECT_REF
 Review and commit the generated files before deploying. `upgrade` stages known
 additive migrations and function updates locally; deployment applies them after
 confirmation. It never resets your database. Package versions and installed module
-versions are separate: public npm packages are 0.1.0 and current module templates
-are 0.1.5. Do not manually set module versions to the npm version.
+versions are separate: public npm packages are 0.2.0 and current module templates
+are 0.1.6. Do not manually set module versions to the npm version.
 
 Modified managed files or conflicting migrations require review. Do not overwrite
 applied migrations to resolve a conflict. Run upgrades from one checkout at a time.
 
-To add a feature to an existing installation:
+## Multi Boards in 0.2.0
+
+[Multi Boards](Multi-Boards) are included in Leaderboards. Upgrade the installed
+Leaderboards templates and deploy the staged migrations and Edge Function
+together. Existing single boards keep their data and API behavior. Install SDK
+0.2.0 to use the new TypeScript methods, or use the [HTTP API](API#multi-board-records).
+
+To add an optional module to an existing installation:
 
 ```sh
 npx supagame add achievements

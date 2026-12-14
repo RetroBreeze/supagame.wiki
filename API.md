@@ -23,7 +23,7 @@ means a request without a player session. Never send a service-role/secret key.
 | `POST /saves/:slot` | Required | JSON/binary lifecycle and recovery actions; see [Cloud Saves](Cloud-Saves) |
 | `POST /saves/cleanup` | Required | `{objects, generation}` for the current player's eligible Storage garbage |
 
-A summary contains `id`, `kind` (`time` or `points`), `sortDirection` (`asc` or
+A single-board summary contains `id`, `kind` (`time` or `points`), `sortDirection` (`asc` or
 `desc`), and nullable inclusive `minValue`/`maxValue`. A profile contains only
 `playerId`, nullable `displayName`, and `createdAt`. An entry contains `playerId`,
 nullable `displayName`, safe-integer `score`, competition `rank`, and `achievedAt`.
@@ -32,7 +32,26 @@ Hidden players are excluded from public results. Disabled boards are excluded
 without Admin; the optional Admin module preserves their readable rankings. A hidden
 player's own standing is `null`, while their private profile remains accessible.
 
-## Scores and idempotency
+## Multi Board records
+
+The existing leaderboard routes also support [Multi Boards](Multi-Boards).
+
+| Route | Player JWT | Behavior |
+| --- | --- | --- |
+| `GET /leaderboards?view=multi` | Public | List enabled Multi Boards and their schemas |
+| `GET /leaderboards/:id/entries?view=multi` | Public | Read ranked records |
+| `GET /leaderboards/:id/me?view=multi` | Required | Read the player's records with ranks from the full filtered results |
+| `POST /leaderboards/:id/scores` | Required | Submit one complete record in `{"values":{"time":72430,"vehicle":"Falcon"},"submissionKey":"<UUID>"}` |
+
+Both Multi Board read routes for a specific board accept `sortBy`, `order`,
+`thenBy`, `thenOrder`, `limit`, `cursor`, and a URL-encoded JSON `filters` object.
+For example, `{"time":{"lte":75000},"vehicle":{"eq":"Falcon"}}` applies both
+filters. The board configuration determines which fields support sorting and
+filtering. Reuse the same filters and sorting with the opaque `nextCursor`.
+Read responses contain `entries` and `nextCursor`. Each entry contains the
+submitted `values`, a `recordId`, and the player's identity, rank, and timestamp.
+
+## Single-board scores and idempotency
 
 Submit exactly `{ "score": 42500, "submissionKey": "<UUID>" }`. All languages must
 respect the JSON safe-integer range **−9007199254740991 to 9007199254740991**, as
@@ -52,7 +71,7 @@ including equal/worse scores, count toward **10 submissions per player per board
 in a rolling 60 seconds**. Replays spend no additional quota; invalid attempts do
 not create events. Concurrent updates, replays and quota checks serialize in SQL.
 
-## Rankings and pagination
+## Single-board rankings and pagination
 
 `limit` defaults to 50 and must be 1–100. Equal scores share competition rank:
 `1, 1, 3`. Display order is score in board direction, then achievement timestamp

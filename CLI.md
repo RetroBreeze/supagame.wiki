@@ -9,8 +9,10 @@ see [Quickstart](Quickstart). Run commands from your game project, or supply
 | Command | Purpose |
 | --- | --- |
 | `init` | Choose a project and features; prepare local configuration |
-| `leaderboard create <id>` | Define a points or time leaderboard |
-| `achievement create <id>` | Define an unlock threshold on a descending board |
+| `leaderboard create <id>` | Define a single points or time leaderboard |
+| `leaderboard multiboard create <id>` | Define a [Multi Board](Multi-Boards) interactively or with `--config <json>` |
+| `leaderboard list` | List locally configured boards of both types |
+| `achievement create <id>` | Define an unlock from a single-board score or Multi Board field condition |
 | `add <module>` | Add leaderboards, live-leaderboards, achievements, cloud-saves or admin |
 | `deploy --project-ref <ref>` | Preview and apply changes to the selected Supabase project |
 | `connection` | Display public connection details |
@@ -41,6 +43,9 @@ npx supagame leaderboard create fastest --type time --order asc --keep-best --mi
 `--min`/`--max` bounds are safe integers. Your game chooses the units for time.
 Guided creation accepts `none` for unbounded scores. An existing identical
 definition is reused; use a new ID to change a board's rules.
+
+For multi-value records, use `npx supagame leaderboard multiboard create <id>`.
+The [Multi Boards guide](Multi-Boards#create-a-multi-board) has a copyable JSON definition.
 
 ## Deployment
 

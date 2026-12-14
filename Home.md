@@ -12,9 +12,9 @@ custom engines. Native engines use HTTP; the official runtime SDK is TypeScript.
 
 | Feature | What it adds |
 | --- | --- |
-| [Leaderboards](Leaderboards) | Player profiles, personal bests and rankings |
+| [Leaderboards](Leaderboards) | Player profiles, personal bests, and configurable [Multi Boards](Multi-Boards) |
 | [Live Leaderboards](Live-Leaderboards) | Automatic ranking updates while playing |
-| [Achievements](Achievements) | Permanent unlocks from leaderboard scores |
+| [Achievements](Achievements) | Permanent unlocks from scores or Multi Board field conditions |
 | [Cloud Saves](Cloud-Saves) | JSON and binary saves with revision handling |
 | [Accounts](Accounts) | Guest accounts, linking and recovery |
 | [Admin](Admin) | Score moderation and board management |
